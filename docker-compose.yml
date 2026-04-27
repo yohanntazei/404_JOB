@@ -4,30 +4,53 @@ services:
   frontend:
     build:
       context: ./frontend
+    environment:
+      FRONTEND_PORT: ${FRONTEND_PORT:-3000}
+      BACKEND_PORT: ${BACKEND_PORT:-3001}
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     depends_on:
       - backend
+    networks:
+      - app_network
 
   backend:
     build:
       context: ./backend
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      BACKEND_PORT: ${BACKEND_PORT:-3001}
+      DB_HOST: database
+      DB_PORT: ${DB_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-}
+      POSTGRES_USER: ${POSTGRES_USER:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+      WELOVEDEVS_API_KEY: ${WELOVEDEVS_API_KEY:-}
     ports:
       - "${BACKEND_PORT:-3001}:3001"
-    env_file:
-      - ./devops/.env.example
     depends_on:
       - database
+    networks:
+      - app_network
 
   database:
     build:
       context: ./database
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-}
+      POSTGRES_USER: ${POSTGRES_USER:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
-    env_file:
-      - ./devops/.env.example
+    networks:
+      - app_network
 
 volumes:
   db_data:
+
+networks:
+  app_network:
+    driver: bridge
