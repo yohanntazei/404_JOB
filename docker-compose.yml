@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
+    env_file:
+      - ./devops/.env.example
+    depends_on:
+      - database
+
+  database:
+    build:
+      context: ./database
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    env_file:
+      - ./devops/.env.example
+
+volumes:
+  db_data:
