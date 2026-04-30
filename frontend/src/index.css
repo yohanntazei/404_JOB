@@ -1,3 +1,53 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+    --bg: #07080a;
+    --surface: rgba(255, 255, 255, 0.05);
+    --surface-hover: rgba(255, 255, 255, 0.2);
+    --border: rgba(255, 255, 255, 0.05);
+    --border-subtle: rgba(255, 255, 255, 0.1);
+    --border-strong: #1b1c1e;
+    --text: #ffffff;
+    --text-muted: rgba(255, 255, 255, 0.6);
+    --text-subtle: rgba(255, 255, 255, 0.4);
+    --nav-bg: linear-gradient(137deg, rgba(47, 49, 55, 0.353) 4.87%, rgba(67, 68, 71, 0.32) 75.88%);
+    --nav-border: rgba(255, 255, 255, 0.6);
+    --nav-box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, .15);
+    --btn-bg: rgba(255, 255, 255, 0.9);
+    --btn-text: rgba(0, 0, 0, 0.9);
+    --text-subtle: rgba(255, 255, 255, 0.5);
+    --nav-log-btn: #F18701;
+    --nav-log-btn-hover: #eea23e;
+    --footer-bg: linear-gradient(180deg, rgba(7, 8, 10, .8) .1%, var(--bg) 32.45%) padding-box, radial-gradient(49.41% 64.58% at 49.4% 0, rgba(255, 255, 255, .03) 0, rgba(255, 255, 255, 0) 100%) padding-box;
+    --hero-grid1: linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 3px), linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 3px);
+
+    /* login light*/
+    --login-input-after: rgba(255, 255, 255, 0.2);
+    --login-input-muted: rgba(255, 255, 255, .05);
+
+}
+
+:root.light {
+    --bg: #f4f4f5;
+    --surface: rgba(0, 0, 0, 0.04);
+    --surface-hover: rgba(0, 0, 0, 0.09);
+    --border: rgba(0, 0, 0, 0.08);
+    --border-subtle: rgba(0, 0, 0, 0.12);
+    --border-strong: #d4d4d8;
+    --text: #09090b;
+    --text-muted: rgba(0, 0, 0, 0.6);
+    --text-subtle: rgba(0, 0, 0, 0.4);
+    --nav-bg: linear-gradient(137deg, rgba(194, 187, 187, 0.59) 4.87%, rgba(171, 171, 171, 0.645) 75.88%);
+    --btn-bg: rgba(0, 0, 0, 0.88);
+    --btn-text: #ffffff;
+    --footer-bg: linear-gradient(180deg, rgba(243, 242, 242, 0.101) .1%, var(--bg) 32.45%) padding-box, radial-gradient(49.41% 64.58% at 49.4% 0, rgba(139, 139, 139, 0.03) 0, rgba(255, 255, 255, 0) 100%) padding-box;
+    --hero-grid1: linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+
+    /* login light */
+    --login-input-after: rgba(117, 117, 117, 0.2);
+    --login-input-muted: rgba(75, 75, 75, 0.05);
+
+
+}
