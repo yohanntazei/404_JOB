@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   repository-check:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
       - name: Checkout repository
@@ -37,7 +37,7 @@ jobs:
           test -f database/Dockerfile
 
   frontend-check:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: repository-check
 
     steps:
@@ -63,7 +63,7 @@ jobs:
         run: npm run build --if-present
 
   backend-check:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: repository-check
 
     steps:
@@ -89,7 +89,7 @@ jobs:
         run: npm test --if-present
 
   compose-check:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs:
       - frontend-check
       - backend-check
