@@ -36,3 +36,5 @@ Thumbs.db
 
 docker-data/
 postgres-data/
+
+backend/package-lock.json
