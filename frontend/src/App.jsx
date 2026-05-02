@@ -7,6 +7,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import OfferDetail from './pages/OfferDetail';
 import Admin from './pages/Admin';
+import Entreprises from './pages/entreprises';
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/offer/:id" element={<OfferDetail />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path='/entreprises' element={<Entreprises />} />
         </Routes>
       </Router>
     </ThemeProvider>
