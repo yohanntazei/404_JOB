@@ -125,15 +125,35 @@ const Login = () => {
                                 Forgot Password ?
                             </a>
                             {/* Register */}
-                            <a
+                            <Link
                                 onMouseEnter={() => setIsHovered4(true)}
                                 onMouseLeave={() => setIsHovered4(false)}
-
-                                href="/register" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '44px', padding: '12px 16px', marginTop: '30px', fontSize: '14px', fontWeight: '500', color: isHovered4 ? 'var(--text)' : 'var(--text-muted)', textAlign: 'center', letterSpacing: '.2px', cursor: 'pointer', border: '1px solid var(--border-subtle)', borderRadius: '8px', transition: isHovered4 ? '.1s ease-in-out' : 'none', transitionTimingFunction: 'ease-in-out, ease-in-out', transform: isHovered4 ? '.3s ease-in-out' : 'none', transitionProperty: 'color, transform', textDecoration: 'none', boxSizing: 'border-box' }}>
+                                to="/register"
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    width: '100%',
+                                    height: '44px',
+                                    padding: '12px 16px',
+                                    marginTop: '30px',
+                                    fontSize: '14px',
+                                    fontWeight: '500',
+                                    color: isHovered4 ? 'var(--text)' : 'var(--text-muted)',
+                                    textAlign: 'center',
+                                    letterSpacing: '.2px',
+                                    cursor: 'pointer',
+                                    border: '1px solid var(--border-subtle)',
+                                    borderRadius: '8px',
+                                    transition: '.1s ease-in-out',
+                                    textDecoration: 'none',
+                                    boxSizing: 'border-box'
+                                }}
+                            >
                                 Don't have an account ? Sign up
 
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16" class="icon page_arrowRight__4KrB_" style={{ width: '1em', height: '1em', fontSize: 'inherit', display: 'inline-block', transform: isHovered4 ? 'translateX(5px)' : 'none', transition: isHovered4 ? '.3s ease-in-out' : 'none' }}><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 4.75 13.25 8m0 0-3.5 3.25M13.25 8H2.75"></path></svg>
-                            </a>
+                            </Link>
 
                         </form>
 

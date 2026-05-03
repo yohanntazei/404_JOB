@@ -33,6 +33,9 @@
     /* home feature 3  */
     --background-selector: linear-gradient(137deg, #111214 4.87%, #0c0d0f 75.88%);
 
+    /* home feature 4 */
+    --background-backdrop: radial-gradient(96.53% 62.13% at 22.87% 46.84%, rgba(216, 143, 42, 0) 17.89%, rgba(255, 215, 154, 0.1) 100%);
+
     /* Animation home bouton */
     .glow-rotating-wrapper {
         position: relative;
