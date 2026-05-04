@@ -1,5 +1,4 @@
-const jwt = require("jsonwebtoken");
-const { env } = require("../config/env");
+const { verifyToken } = require("../services/token.service");
 
 const authenticate = (req, res, next) => {
   const header = req.headers.authorization;
@@ -11,7 +10,7 @@ const authenticate = (req, res, next) => {
   const token = header.slice("Bearer ".length);
 
   try {
-    req.user = jwt.verify(token, env.jwtSecret);
+    req.user = verifyToken(token, "access");
     return next();
   } catch (error) {
     return res.status(401).json({ error: "Invalid or expired token." });

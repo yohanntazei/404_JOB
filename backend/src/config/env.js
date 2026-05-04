@@ -14,6 +14,9 @@ const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   port: Number(process.env.BACKEND_PORT || 3001),
   jwtSecret: process.env.JWT_SECRET || "dev_only_change_me",
+  jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || "15m",
+  jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || "5d",
+  bcryptSaltRounds: Number(process.env.BCRYPT_SALT_ROUNDS || 12),
   db: {
     host: process.env.DB_HOST || "localhost",
     port: Number(process.env.DB_PORT || 5432),

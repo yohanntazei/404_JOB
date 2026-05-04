@@ -1,17 +1,14 @@
 const express = require("express");
+const authController = require("../controllers/auth.controller");
 
 const router = express.Router();
 
-router.post("/register", (req, res) => {
-  res.status(501).json({ error: "Register endpoint is not implemented yet." });
-});
+router.post("/register", authController.register);
 
-router.post("/login", (req, res) => {
-  res.status(501).json({ error: "Login endpoint is not implemented yet." });
-});
+router.post("/login", authController.login);
 
-router.post("/refresh", (req, res) => {
-  res.status(501).json({ error: "Refresh token endpoint is not implemented yet." });
-});
+router.post("/refresh", authController.refresh);
+
+router.post("/logout", authController.logout);
 
 module.exports = router;
