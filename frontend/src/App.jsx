@@ -8,6 +8,7 @@ import Register from './pages/Register'
 import OfferDetail from './pages/OfferDetail';
 import Admin from './pages/Admin';
 import Entreprises from './pages/entreprises';
+import OnBoarding from './pages/OnBoarding';
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
           <Route path="/offer/:id" element={<OfferDetail />} />
           <Route path="/admin" element={<Admin />} />
           <Route path='/entreprises' element={<Entreprises />} />
+          <Route path='/OnBoarding' element={<OnBoarding />} />
         </Routes>
       </Router>
     </ThemeProvider>
