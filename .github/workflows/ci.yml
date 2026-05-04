@@ -54,6 +54,10 @@ jobs:
         run: |
           node -e "const pkg=require('./package.json'); if (!pkg.name) throw new Error('frontend package.json must define a name');"
 
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm install
+
       - name: Run frontend lint if available
         working-directory: frontend
         run: npm run lint --if-present
@@ -79,6 +83,10 @@ jobs:
         working-directory: backend
         run: |
           node -e "const pkg=require('./package.json'); if (!pkg.name) throw new Error('backend package.json must define a name');"
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm install
 
       - name: Run backend lint if available
         working-directory: backend
