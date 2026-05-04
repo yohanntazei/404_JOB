@@ -103,7 +103,7 @@ const Register = () => {
                                 </button>
                             </form>
 
-                            <p style={{ flexGrow: 2, width: '100%', margin: '5px 0 10px', fontSize: '12px', fontWeight: '500', lineHeight: '16px', color: 'var(--text-subtle)', textAlign: 'center', letterSpacing: '.2px', opacity: 1, transition: 'opacity .3s eaase-in-out, max-height .3s ease-in-out', boxSizing: 'border-box', display: 'block', fontWeight: '550' }}> OR
+                            <p style={{ flexGrow: 2, width: '100%', margin: '5px 0 10px', fontSize: '12px', lineHeight: '16px', color: 'var(--text-subtle)', textAlign: 'center', letterSpacing: '.2px', opacity: 1, transition: 'opacity .3s eaase-in-out, max-height .3s ease-in-out', boxSizing: 'border-box', display: 'block', fontWeight: '550' }}> OR
                             </p>
 
                         </div>

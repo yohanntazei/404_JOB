@@ -84,7 +84,7 @@ const Login = () => {
                                 </button>
                             </form>
 
-                            <p style={{ flexGrow: 2, width: '100%', margin: '5px 0 10px', fontSize: '12px', fontWeight: '500', lineHeight: '16px', color: 'var(--text-subtle)', textAlign: 'center', letterSpacing: '.2px', opacity: 1, transition: 'opacity .3s eaase-in-out, max-height .3s ease-in-out', boxSizing: 'border-box', display: 'block', fontWeight: '550' }}> OR
+                            <p style={{ flexGrow: 2, width: '100%', margin: '5px 0 10px', fontSize: '12px', fontWeight: '550', lineHeight: '16px', color: 'var(--text-subtle)', textAlign: 'center', letterSpacing: '.2px', opacity: 1, transition: 'opacity .3s eaase-in-out, max-height .3s ease-in-out', boxSizing: 'border-box', display: 'block', }}> OR
                             </p>
 
                         </div>
@@ -121,7 +121,7 @@ const Login = () => {
                             <a
                                 onMouseEnter={() => setIsHovered5(true)}
                                 onMouseLeave={() => setIsHovered5(false)}
-                                href="/reset-password" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '44px', padding: '12px 16px', marginTop: '30px', fontSize: '14px', fontWeight: '500', color: isHovered5 ? 'var(--text)' : 'var(--text-muted)', textAlign: 'center', letterSpacing: '.2px', cursor: 'pointer', border: '1px solid var(--border-subtle)', borderRadius: '8px', transition: isHovered5 ? '.1s ease-in-out' : 'none', transitionTimingFunction: 'ease-in-out, ease-in-out', transform: isHovered5 ? '.3s ease-in-out' : 'none', transitionProperty: 'color, transform', textDecoration: 'none', boxSizing: 'border-box', marginTop: '5px' }}>
+                                href="/reset-password" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '44px', padding: '12px 16px', fontSize: '14px', fontWeight: '500', color: isHovered5 ? 'var(--text)' : 'var(--text-muted)', textAlign: 'center', letterSpacing: '.2px', cursor: 'pointer', border: '1px solid var(--border-subtle)', borderRadius: '8px', transition: isHovered5 ? '.1s ease-in-out' : 'none', transitionTimingFunction: 'ease-in-out, ease-in-out', transform: isHovered5 ? '.3s ease-in-out' : 'none', transitionProperty: 'color, transform', textDecoration: 'none', boxSizing: 'border-box', marginTop: '5px' }}>
                                 Forgot Password ?
                             </a>
                             {/* Register */}
