@@ -30,7 +30,7 @@ const Footer = () => {
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                        {[['AI Engineer', '/'], ['Data Scientist', '/'], ['Cloud Engineer', '/'], ['DevOps Engineer', '/'], ['Full-Stack Developers', '/'], ['Cybersecurity Analyst', '/']].map(([label, to]) => (
+                        {[['AI Engineer', '/'], ['Data Scientist', '/'], ['Cloud Engineer', '/'], ['DevOps Engineer', '/'], ['Full-Stack Developer', '/'], ['Cybersecurity Analyst', '/']].map(([label, to]) => (
                             <Link key={to} to={to} style={{ color: 'var(--text-subtle)', textDecoration: 'none', fontSize: '14px', transition: 'color 0.2s' }}
                                 onMouseEnter={e => e.target.style.color = 'var(--text)'}
                                 onMouseLeave={e => e.target.style.color = 'var(--text-subtle)'}>{label}</Link>
@@ -45,7 +45,7 @@ const Footer = () => {
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                        {[['Upgrade your CV', '/'], ['Write The Right Letter', '/'], ['Show your Skills', '/'], ['Salary: Still a Taboo ?', '/'], ['Upscale your NetWork', '/'], ['AI will replace you ?', '/']].map(([label, to]) => (
+                        {[['Upgrade Your CV', '/'], ['Write The Right Letter', '/'], ['Show Your Skills', '/'], ['Salary: Still A Taboo ?', '/'], ['Upscale Your NetWork', '/'], ['AI Will Replace You ?', '/']].map(([label, to]) => (
                             <Link key={to} to={to} style={{ color: 'var(--text-subtle)', textDecoration: 'none', fontSize: '14px', transition: 'color 0.2s' }}
                                 onMouseEnter={e => e.target.style.color = 'var(--text)'}
                                 onMouseLeave={e => e.target.style.color = 'var(--text-subtle)'}>{label}</Link>
@@ -60,7 +60,7 @@ const Footer = () => {
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                        {[['Manifesto', '/'], ['Careers', '/'], ['Terms of Service', '/'], ['Privacy Policy', '/'], ['RGPD', '/'], ['Contact', '/']].map(([label, to]) => (
+                        {[['Manifesto', '/'], ['Careers', '/'], ['Terms Of Service', '/'], ['Privacy Policy', '/'], ['RGPD', '/'], ['Contact', '/']].map(([label, to]) => (
                             <Link key={to} to={to} style={{ color: 'var(--text-subtle)', textDecoration: 'none', fontSize: '14px', transition: 'color 0.2s' }}
                                 onMouseEnter={e => e.target.style.color = 'var(--text)'}
                                 onMouseLeave={e => e.target.style.color = 'var(--text-subtle)'}>{label}</Link>
@@ -97,7 +97,7 @@ const Footer = () => {
                         </div>
 
                         <span style={{ gridColumn: 'span 2', fontSize: '12px', fontWeight: '400', lineHeight: '18px', letterSpacing: '.4px', boxSizing: 'border-box', color: 'var(--text-subtle)' }}>
-                            By submitting your email adress, you agree to receive 404Job's monthly newsletter. For more information, please read our <a href="/" style={{ color: 'var(--text-subtle)', textDecorationLine: 'none', boxSizing: 'border-box' }}>privacy policy</a>. You can always withdraw you consent.
+                            By submitting your email adress, you agree to receive 404Job's monthly newsletter. For more information, please read our <a href="/" style={{ color: 'var(--text-subtle)', textDecorationLine: 'none', boxSizing: 'border-box' }}>privacy policy</a>. You can always withdraw your consent.
                         </span>
                     </form>
 
