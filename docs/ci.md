@@ -1,0 +1,84 @@
+# CI Choices
+
+## Why
+
+The project requires an automated CI pipeline that checks repository quality on every pull request and every push to `main`.
+The CI pipeline is meant to catch broken structure, missing dependencies, invalid Docker configuration, and failing quality checks before changes are merged.
+
+This also supports the final presentation by providing visible engineering evidence in the repository.
+
+## How
+
+The CI workflow is defined in `.github/workflows/ci.yml` and uses GitHub Actions.
+
+The pipeline currently runs on:
+
+- `pull_request`
+- `push` to `main`
+
+All jobs use `runs-on: self-hosted` to match the updated project requirement.
+
+### Current jobs
+
+`repository-check`
+
+- validates the main repository structure
+- checks the presence of required files and directories
+
+`frontend-check`
+
+- validates `frontend/package.json`
+- installs frontend dependencies
+- runs frontend lint if the script exists
+- runs frontend build if the script exists
+
+`backend-check`
+
+- validates `backend/package.json`
+- installs backend dependencies
+- runs backend lint if the script exists
+- runs backend tests if the script exists
+
+`compose-check`
+
+- prepares a local `.env` file from `devops/.env.example`
+- validates `docker-compose.yml` through `docker compose config`
+
+### Quality strategy
+
+The current workflow is intentionally progressive:
+
+- infrastructure and repository checks run early
+- frontend and backend checks fail when application code is invalid
+- Docker Compose validation confirms that the full stack definition stays coherent
+
+This makes the CI usable early in the project while still evolving toward the final required level.
+
+## Trade-off
+
+This CI setup favors clarity and incremental enforcement over a fully optimized pipeline.
+
+Benefits:
+
+- easy to understand for the team and the jury
+- directly aligned with the project requirements
+- catches both structural issues and real application quality issues
+- keeps frontend, backend, and infrastructure checks separated
+
+Limits:
+
+- execution depends on self-hosted runner availability in the GitHub organization
+- no caching strategy is configured yet
+- no deployment stage is configured
+- some checks still depend on unfinished frontend and backend work
+
+## Rejected Alternative
+
+One alternative was to keep a minimal CI limited to repository structure checks until the end of implementation.
+That approach would reduce short-term failures, but it would also reduce the value of CI and delay the detection of real frontend and backend issues.
+
+## Evidence
+
+- workflow file: `.github/workflows/ci.yml`
+- environment contract used by Compose validation: `devops/.env.example`
+- full stack definition: `docker-compose.yml`
