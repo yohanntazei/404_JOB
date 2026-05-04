@@ -10,9 +10,22 @@ services:
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     networks:
       - app_network
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://127.0.0.1:3000', (res) => process.exit(res.statusCode < 500 ? 0 : 1)).on('error', () => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   backend:
     build:
@@ -22,31 +35,54 @@ services:
       BACKEND_PORT: ${BACKEND_PORT:-3001}
       DB_HOST: database
       DB_PORT: ${DB_PORT:-5432}
-      POSTGRES_DB: ${POSTGRES_DB:-}
-      POSTGRES_USER: ${POSTGRES_USER:-}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
-      JWT_SECRET: ${JWT_SECRET:-}
-      WELOVEDEVS_API_KEY: ${WELOVEDEVS_API_KEY:-}
+      POSTGRES_DB: ${POSTGRES_DB:-git_hired}
+      POSTGRES_USER: ${POSTGRES_USER:-git_hired}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      JWT_SECRET: ${JWT_SECRET:-change_me}
+      WELOVEDEVS_API_KEY: ${WELOVEDEVS_API_KEY:-replace_me}
     ports:
       - "${BACKEND_PORT:-3001}:3001"
     depends_on:
-      - database
+      database:
+        condition: service_healthy
     networks:
       - app_network
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://127.0.0.1:3001/health', (res) => process.exit(res.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   database:
     build:
       context: ./database
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-}
-      POSTGRES_USER: ${POSTGRES_USER:-}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: ${POSTGRES_DB:-git_hired}
+      POSTGRES_USER: ${POSTGRES_USER:-git_hired}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
     networks:
       - app_network
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-git_hired} -d ${POSTGRES_DB:-git_hired}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
 volumes:
   db_data:
