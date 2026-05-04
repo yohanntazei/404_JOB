@@ -447,7 +447,7 @@ const Home = () => {
                                     <div style={{ position: 'absolute', top: 0, left: '20px', right: '20px', minWidth: '380px', height: '100%', maxHeight: '278px', display: 'flex', flex: '1', flexDirection: 'column', justifyContent: 'space-between', gap: '0', padding: '20px', boxSizing: 'border-box', margin: '0 auto', overflow: 'auto', overflowX: 'hidden', overflowY: 'auto', scrollSnapType: 'y mandatory', scrollbarWidth: 'none' }}>
 
                                         {/* Texts Container */}
-                                        <div style={{ maxWidth: '90%', fontSize: '18px', fontStyle: 'normal', fontWeight: '550', lineHeight: '160%', lineHeight: '160%', color: 'var(--text-subtle)', letterSpacing: '.2px', boxSizing: 'border-box', display: 'block', gap: '80px', padding: '24px', color: '#acacad', maxHeight: '300px' }}>
+                                        <div style={{ maxWidth: '90%', fontSize: '18px', fontStyle: 'normal', fontWeight: '550', lineHeight: '160%', letterSpacing: '.2px', boxSizing: 'border-box', display: 'block', gap: '80px', padding: '24px', color: '#acacad', maxHeight: '300px' }}>
 
                                             {/* Spans texts */}
                                             {/* Span 1 */}
