@@ -36,6 +36,19 @@
     /* home feature 4 */
     --background-backdrop: radial-gradient(96.53% 62.13% at 22.87% 46.84%, rgba(216, 143, 42, 0) 17.89%, rgba(255, 215, 154, 0.1) 100%);
 
+    /* home feature AI */
+    --gradient-start: #ecbea5;
+    --gradient-middle: #bb6631;
+    --gradient-end: #19120e;
+    --ai-text-color: #FF8C00;
+    /* home feature 5 illustration */
+    --card-bg-gradient: radial-gradient(85.77% 49.97% at 51% 5.12%, rgba(255, 192, 150, 0.11) 0, rgba(222, 241, 255, 0.08) 45.83%, rgba(241, 242, 255, .02) 100%), rgba(0, 0, 0, 0.44);
+    --card-border: 1px solid rgba(255, 255, 255, 0.08);
+    --card-shadow: 0 0 40px 20px rgba(255, 255, 255, 0.03), inset 0 .5px 0 0 rgba(255, 255, 255, .3);
+    --inner-bg: repeating-linear-gradient(0deg, #2a2a2a, #2a2a2a 1px, #1a1a1a 1px, #1a1a1a);
+    --inner-border: 1px solid rgba(255, 255, 255, .08);
+    --inner-shadow: 0 0 2px 0 rgba(255, 255, 255, .19), inset 0 .5px 0 0 rgba(255, 255, 255, .1);
+
     /* Animation home bouton */
     .glow-rotating-wrapper {
         position: relative;
@@ -112,7 +125,20 @@
 
     --tags-pils-bg: rgba(197, 196, 196, 0.092);
 
-    /* /home feature 3 */
+    /* home feature 3 */
     --background-selector: linear-gradient(137deg, #FFFFFF 4.87%, #F5F7FA 75.88%);
+
+    /* home feature 5 */
+    --gradient-start: #f5d0b0;
+    --gradient-middle: #e0954a;
+    --gradient-end: #c0c0c0;
+    --ai-text-color: #ff7000;
+    /* home feature 5 illustration */
+    --card-bg-gradient: radial-gradient(85.77% 49.97% at 51% 5.12%, rgba(0, 0, 0, 0.02) 0, rgba(0, 0, 0, 0.01) 45.83%, rgba(0, 0, 0, 0) 100%), rgba(255, 255, 255, 0.8);
+    --card-border: 1px solid rgba(0, 0, 0, 0.1);
+    --card-shadow: 0 0 40px 20px rgba(0, 0, 0, 0.02), inset 0 .5px 0 0 rgba(255, 255, 255, 0.5);
+    --inner-bg: repeating-linear-gradient(0deg, #e0e0e0, #e0e0e0 1px, #f0f0f0 1px, #f0f0f0);
+    --inner-border: 1px solid rgba(0, 0, 0, 0.1);
+    --inner-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.1), inset 0 .5px 0 0 rgba(255, 255, 255, 0.8);
 
 }
