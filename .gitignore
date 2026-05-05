@@ -38,3 +38,6 @@ docker-data/
 postgres-data/
 
 backend/package-lock.json
+
+node_modules/
+.cache/
