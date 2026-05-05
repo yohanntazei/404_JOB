@@ -15,6 +15,12 @@ describe("role protected routes", () => {
     role: "admin",
   };
 
+  const company = {
+    id: "company-id",
+    email: "company@example.com",
+    role: "company",
+  };
+
   it("rejects admin routes without a token", async () => {
     const response = await request(app).get("/api/admin/stats");
 
@@ -24,6 +30,17 @@ describe("role protected routes", () => {
 
   it("rejects admin routes for a regular user", async () => {
     const accessToken = signAccessToken(user);
+
+    const response = await request(app)
+      .get("/api/admin/stats")
+      .set("Authorization", `Bearer ${accessToken}`);
+
+    expect(response.status).toBe(403);
+    expect(response.body.error).toBe("Forbidden.");
+  });
+
+  it("rejects admin routes for a company account", async () => {
+    const accessToken = signAccessToken(company);
 
     const response = await request(app)
       .get("/api/admin/stats")
