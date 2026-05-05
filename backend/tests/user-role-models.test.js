@@ -27,17 +27,6 @@ describe("Role model", () => {
 
     await expect(Role.findByName("moderator")).resolves.toBeNull();
   });
-
-  it("finds the company role", async () => {
-    db.query.mockResolvedValueOnce({
-      rows: [{ id: 2, name: "company" }],
-    });
-
-    const role = await Role.findCompanyRole();
-
-    expect(role).toEqual({ id: 2, name: "company" });
-    expect(db.query).toHaveBeenCalledWith(expect.stringContaining("FROM roles"), ["company"]);
-  });
 });
 
 describe("User model", () => {

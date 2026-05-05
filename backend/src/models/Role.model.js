@@ -29,12 +29,7 @@ const findDefaultUserRole = () => {
   return findByName("user");
 };
 
-const findCompanyRole = () => {
-  return findByName("company");
-};
-
 module.exports = {
   findByName,
   findDefaultUserRole,
-  findCompanyRole,
 };

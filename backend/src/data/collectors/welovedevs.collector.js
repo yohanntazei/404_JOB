@@ -1,11 +1,8 @@
 const { normalizeOffer } = require("../normalizers/offer.normalizer");
 
 const BASE_URL = "https://epi-api.welovedevs.com";
+const API_KEY = process.env.WLD_API_KEY;
 const PAGE_SIZE = 10;
-
-function getApiKey() {
-  return process.env.WELOVEDEVS_API_KEY || process.env.WLD_API_KEY;
-}
 
 function sleep(ms) {
   return new Promise(function(resolve) {
@@ -15,19 +12,18 @@ function sleep(ms) {
 
 async function fetchPage(page) {
   const url = BASE_URL + "/v1?page=" + page + "&size=" + PAGE_SIZE;
-  const apiKey = getApiKey();
 
   console.log("[WLD] Fetching URL : " + url);
 
   const response = await fetch(url, {
     headers: {
-      "X-API-KEY": apiKey,
+      "X-API-KEY": API_KEY,
       "Content-Type": "application/json",
     },
   });
 
   if (response.status === 429) {
-    console.warn("[WLD] Rate limit hit. Waiting 2 seconds before retrying...");
+    console.warn("[WLD] Rate limit hit! Waiting 2 seconds before retrying...");
     await sleep(2000);
     return fetchPage(page);
   }
@@ -35,7 +31,7 @@ async function fetchPage(page) {
   if (response.status === 403) {
     throw new Error(
       "[WLD] API key is invalid or missing. " +
-      "Make sure WELOVEDEVS_API_KEY is set in your .env file."
+      "Make sure WLD_API_KEY is set in your .env file."
     );
   }
 
@@ -51,9 +47,9 @@ async function fetchPage(page) {
 }
 
 async function collectAll() {
-  if (!getApiKey()) {
+  if (!API_KEY) {
     throw new Error(
-      "[WLD] WELOVEDEVS_API_KEY is not defined. " +
+      "[WLD] WLD_API_KEY is not defined. " +
       "Add it to your .env file."
     );
   }
@@ -76,7 +72,7 @@ async function collectAll() {
     allOffers.push(cleanOffer);
   }
 
-  console.log("[WLD] Page 1 / " + totalPages + " done");
+  console.log("[WLD] Page 1 / " + totalPages + " done ✓");
 
   for (let page = 1; page < totalPages; page++) {
     await sleep(1100);
@@ -89,10 +85,10 @@ async function collectAll() {
       allOffers.push(cleanOffer);
     }
 
-    console.log("[WLD] Page " + (page + 1) + " / " + totalPages + " done");
+    console.log("[WLD] Page " + (page + 1) + " / " + totalPages + " done ✓");
   }
 
-  console.log("[WLD] Collection finished. Total offers collected : " + allOffers.length);
+  console.log("[WLD] Collection finished! Total offers collected : " + allOffers.length);
 
   return allOffers;
 }
