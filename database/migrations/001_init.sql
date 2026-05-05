@@ -32,5 +32,5 @@ CREATE TABLE IF NOT EXISTS offers (
 );
 
 INSERT INTO roles (name)
-VALUES ('user'), ('admin')
+VALUES ('user'), ('company'), ('admin')
 ON CONFLICT (name) DO NOTHING;
