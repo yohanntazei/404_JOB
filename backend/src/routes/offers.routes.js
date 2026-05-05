@@ -1,13 +1,10 @@
 const express = require("express");
+const offersController = require("../controllers/offers.controller");
 
 const router = express.Router();
 
-router.get("/", (req, res) => {
-  res.status(200).json({ data: [] });
-});
+router.get("/", offersController.listOffers);
 
-router.get("/:id", (req, res) => {
-  res.status(501).json({ error: "Offer detail endpoint is not implemented yet." });
-});
+router.get("/:id", offersController.getOfferById);
 
 module.exports = router;
