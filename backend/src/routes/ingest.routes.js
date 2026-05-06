@@ -1,9 +1,15 @@
 const express = require("express");
+const ingestController = require("../controllers/ingest.controller");
+const { authenticate } = require("../middlewares/auth.middleware");
+const { requireRole } = require("../middlewares/roles.middleware");
 
 const router = express.Router();
 
-router.post("/welovedevs", (req, res) => {
-  res.status(501).json({ error: "WeLoveDevs ingestion endpoint is not implemented yet." });
-});
+router.post(
+  "/welovedevs",
+  authenticate,
+  requireRole("admin"),
+  ingestController.ingestWeLoveDevs
+);
 
 module.exports = router;

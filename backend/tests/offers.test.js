@@ -1,6 +1,7 @@
 jest.mock("../src/models/Offer.model", () => ({
   findAll: jest.fn(),
   findById: jest.fn(),
+  upsertManyFromNormalized: jest.fn(),
 }));
 
 const request = require("supertest");

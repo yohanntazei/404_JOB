@@ -142,7 +142,95 @@ const findById = async (id) => {
   return mapOffer(result.rows[0]);
 };
 
+const upsertFromNormalized = async (offer) => {
+  const contractType = Array.isArray(offer.contractTypes)
+    ? offer.contractTypes[0] || null
+    : offer.contractType || null;
+
+  const result = await db.query(
+    `
+      INSERT INTO offers (
+        external_id,
+        title,
+        company,
+        location,
+        contract_type,
+        salary_min,
+        salary_max,
+        source,
+        url,
+        description
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      ON CONFLICT (external_id)
+      DO UPDATE SET
+        title = EXCLUDED.title,
+        company = EXCLUDED.company,
+        location = EXCLUDED.location,
+        contract_type = EXCLUDED.contract_type,
+        salary_min = EXCLUDED.salary_min,
+        salary_max = EXCLUDED.salary_max,
+        source = EXCLUDED.source,
+        url = EXCLUDED.url,
+        description = EXCLUDED.description,
+        updated_at = NOW()
+      RETURNING
+        id,
+        external_id,
+        title,
+        company,
+        location,
+        contract_type,
+        salary_min,
+        salary_max,
+        source,
+        url,
+        description,
+        created_at,
+        updated_at
+    `,
+    [
+      offer.sourceId,
+      offer.title,
+      offer.company,
+      offer.location,
+      contractType,
+      offer.salaryMin,
+      offer.salaryMax,
+      offer.source,
+      offer.url || null,
+      offer.description,
+    ]
+  );
+
+  return mapOffer(result.rows[0]);
+};
+
+const upsertManyFromNormalized = async (offers) => {
+  const saved = [];
+  const failed = [];
+
+  for (const offer of offers) {
+    try {
+      const savedOffer = await upsertFromNormalized(offer);
+      saved.push(savedOffer);
+    } catch (error) {
+      failed.push({
+        sourceId: offer.sourceId,
+        error: error.message,
+      });
+    }
+  }
+
+  return {
+    saved,
+    failed,
+  };
+};
+
 module.exports = {
   findAll,
   findById,
+  upsertFromNormalized,
+  upsertManyFromNormalized,
 };
