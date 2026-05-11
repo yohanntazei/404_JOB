@@ -92,13 +92,13 @@ const OfferDetail = () => {
 
 
   if (loading) {
-    return
-    <div style={{ padding: '40px', textAlign: 'center', marginTop: '80px', color: 'var(--text)' }}>Loading...</div>;
+    return (
+      <div style={{ padding: '40px', textAlign: 'center', marginTop: '85px', color: 'var(--text)', fontFamily: "'Syne', sans-serif" }}>Loading...</div>);
   }
 
   if (error) {
-    return
-    <div style={{ padding: '40px', textAlign: 'center', marginTop: '80px', color: 'red' }}>{error}</div>;
+    return (
+      <div style={{ padding: '40px', textAlign: 'center', marginTop: '85px', color: 'red', fontFamily: "'Syne', sans-serif" }}>{error}</div>);
   }
 
   if (!offer) {
