@@ -8,8 +8,6 @@ const {
   verifyToken,
 } = require("../services/token.service");
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 const publicUser = (user) => ({
   id: user.id,
   email: user.email,
@@ -31,31 +29,9 @@ const authResponse = async (user, statusCode, res) => {
   });
 };
 
-const validateCredentials = ({ email, password }) => {
-  if (!email || !password) {
-    return "Email and password are required.";
-  }
-
-  if (!emailPattern.test(email)) {
-    return "Email format is invalid.";
-  }
-
-  if (password.length < 8) {
-    return "Password must contain at least 8 characters.";
-  }
-
-  return null;
-};
-
 const register = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    const validationError = validateCredentials({ email, password });
-
-    if (validationError) {
-      return res.status(400).json({ error: validationError });
-    }
-
     const existingUser = await User.findByEmail(email);
 
     if (existingUser) {
@@ -88,11 +64,6 @@ const register = async (req, res, next) => {
 const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({ error: "Email and password are required." });
-    }
-
     const user = await User.findByEmail(email);
 
     if (!user) {
@@ -114,11 +85,6 @@ const login = async (req, res, next) => {
 const refresh = async (req, res, next) => {
   try {
     const { refreshToken } = req.body;
-
-    if (!refreshToken) {
-      return res.status(400).json({ error: "Refresh token is required." });
-    }
-
     const payload = verifyToken(refreshToken, "refresh");
     const user = await User.findById(payload.sub);
 
@@ -145,11 +111,6 @@ const refresh = async (req, res, next) => {
 const logout = async (req, res, next) => {
   try {
     const { refreshToken } = req.body;
-
-    if (!refreshToken) {
-      return res.status(400).json({ error: "Refresh token is required." });
-    }
-
     const payload = verifyToken(refreshToken, "refresh");
     await User.clearRefreshTokenHash(payload.sub);
 

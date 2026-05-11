@@ -6,9 +6,10 @@ const notFound = (req, res, next) => {
 
 const errorHandler = (err, req, res, next) => {
   const statusCode = err.statusCode || 500;
+  const isServerError = statusCode >= 500;
 
   res.status(statusCode).json({
-    error: err.message || "Internal server error",
+    error: isServerError ? "Internal server error" : err.message,
   });
 };
 

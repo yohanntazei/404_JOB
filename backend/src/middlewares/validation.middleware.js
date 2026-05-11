@@ -1,0 +1,89 @@
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const validationError = (message) => {
+  const error = new Error(message);
+  error.statusCode = 400;
+  return error;
+};
+
+const validateAuthCredentials = (req, res, next) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return next(validationError("Email and password are required."));
+  }
+
+  if (typeof email !== "string" || !emailPattern.test(email)) {
+    return next(validationError("Email format is invalid."));
+  }
+
+  if (typeof password !== "string" || password.length < 8) {
+    return next(validationError("Password must contain at least 8 characters."));
+  }
+
+  req.body.email = email.trim().toLowerCase();
+  return next();
+};
+
+const validateLoginCredentials = (req, res, next) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return next(validationError("Email and password are required."));
+  }
+
+  if (typeof email !== "string" || typeof password !== "string") {
+    return next(validationError("Email and password must be strings."));
+  }
+
+  req.body.email = email.trim().toLowerCase();
+  return next();
+};
+
+const validateRefreshToken = (req, res, next) => {
+  const { refreshToken } = req.body;
+
+  if (!refreshToken || typeof refreshToken !== "string") {
+    return next(validationError("Refresh token is required."));
+  }
+
+  return next();
+};
+
+const validateOfferQuery = (req, res, next) => {
+  const { page, limit, salaryMin, salaryMax } = req.query;
+  const numericFields = { page, limit, salaryMin, salaryMax };
+
+  for (const [field, value] of Object.entries(numericFields)) {
+    if (value !== undefined && Number.isNaN(Number(value))) {
+      return next(validationError(`${field} must be a number.`));
+    }
+  }
+
+  if (limit !== undefined && Number(limit) > 100) {
+    return next(validationError("limit cannot be greater than 100."));
+  }
+
+  return next();
+};
+
+const validateUuidParam = (paramName) => {
+  return (req, res, next) => {
+    const value = req.params[paramName];
+
+    if (!uuidPattern.test(value)) {
+      return next(validationError(`${paramName} must be a valid UUID.`));
+    }
+
+    return next();
+  };
+};
+
+module.exports = {
+  validateAuthCredentials,
+  validateLoginCredentials,
+  validateRefreshToken,
+  validateOfferQuery,
+  validateUuidParam,
+};

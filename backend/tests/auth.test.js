@@ -79,6 +79,16 @@ describe("auth routes", () => {
     expect(response.body.error).toMatch(/already registered/i);
   });
 
+  it("rejects register with an invalid email", async () => {
+    const response = await request(app)
+      .post("/api/auth/register")
+      .send({ email: "invalid-email", password: "Password123!" });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toMatch(/email format/i);
+    expect(User.findByEmail).not.toHaveBeenCalled();
+  });
+
   it("logs in an existing user", async () => {
     User.findByEmail.mockResolvedValueOnce(user);
     bcrypt.compare.mockResolvedValueOnce(true);
@@ -104,6 +114,13 @@ describe("auth routes", () => {
 
     expect(response.status).toBe(401);
     expect(response.body.error).toMatch(/invalid email or password/i);
+  });
+
+  it("rejects refresh without a refresh token", async () => {
+    const response = await request(app).post("/api/auth/refresh").send({});
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toMatch(/refresh token is required/i);
   });
 
   it("refreshes tokens when refresh token is valid", async () => {
