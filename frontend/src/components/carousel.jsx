@@ -69,6 +69,7 @@ const Carousel = forwardRef(({ category }, ref) => {
                         key={item.id}
                         src={item.img}
                         alt={item.title}
+                        loading="lazy"
                         style={{
                             width: '100%',
                             height: '100%',

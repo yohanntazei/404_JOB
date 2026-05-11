@@ -21,47 +21,48 @@ const Footer = () => {
             boxShadow: '0 -4px 10px 0 rgba(0, 0, 0, .11)',
             boxSizing: 'border-box'
         }}>
+            {/* Triple Grid Columns */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(144px, 1fr))', gap: '32px', width: '100%', maxWidth: '1064px', paddingTop: '96px', paddingLeft: '24px', boxSizing: 'border-box' }}>
-
+                {/* Column 1 */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
-
+                    {/* Title */}
                     <div style={{ fontSize: '14px', fontStyle: 'normal', fontWeight: '600', lineHeight: '160%', color: 'var(--text)', letterSpacing: '.2px' }}>
                         Search a Job
                     </div>
-
+                    {/* Links */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                         {[['AI Engineer', '/'], ['Data Scientist', '/'], ['Cloud Engineer', '/'], ['DevOps Engineer', '/'], ['Full-Stack Developer', '/'], ['Cybersecurity Analyst', '/']].map(([label, to]) => (
-                            <Link key={to} to={to} style={{ color: 'var(--text-subtle)', textDecoration: 'none', fontSize: '14px', transition: 'color 0.2s' }}
+                            <Link key={label} to={to} style={{ color: 'var(--text-subtle)', textDecoration: 'none', fontSize: '14px', transition: 'color 0.2s' }}
                                 onMouseEnter={e => e.target.style.color = 'var(--text)'}
                                 onMouseLeave={e => e.target.style.color = 'var(--text-subtle)'}>{label}</Link>
                         ))}
                     </div>
                 </div>
-
+                {/* Column 2 */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
-
+                    {/* Title */}
                     <div style={{ fontSize: '14px', fontStyle: 'normal', fontWeight: '600', lineHeight: '160%', color: 'var(--text)', letterSpacing: '.2px' }}>
                         Blog
                     </div>
-
+                    {/* Links */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                         {[['Upgrade Your CV', '/'], ['Write The Right Letter', '/'], ['Show Your Skills', '/'], ['Salary: Still A Taboo ?', '/'], ['Upscale Your NetWork', '/'], ['AI Will Replace You ?', '/']].map(([label, to]) => (
-                            <Link key={to} to={to} style={{ color: 'var(--text-subtle)', textDecoration: 'none', fontSize: '14px', transition: 'color 0.2s' }}
+                            <Link key={label} to={to} style={{ color: 'var(--text-subtle)', textDecoration: 'none', fontSize: '14px', transition: 'color 0.2s' }}
                                 onMouseEnter={e => e.target.style.color = 'var(--text)'}
                                 onMouseLeave={e => e.target.style.color = 'var(--text-subtle)'}>{label}</Link>
                         ))}
                     </div>
                 </div>
-
+                {/* Column 3 */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
-
+                    {/* Title */}
                     <div style={{ fontSize: '14px', fontStyle: 'normal', fontWeight: '600', lineHeight: '160%', color: 'var(--text)', letterSpacing: '.2px' }}>
                         404Job Company
                     </div>
-
+                    {/* Links */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                         {[['Manifesto', '/'], ['Careers', '/'], ['Terms Of Service', '/'], ['Privacy Policy', '/'], ['RGPD', '/'], ['Contact', '/']].map(([label, to]) => (
-                            <Link key={to} to={to} style={{ color: 'var(--text-subtle)', textDecoration: 'none', fontSize: '14px', transition: 'color 0.2s' }}
+                            <Link key={label} to={to} style={{ color: 'var(--text-subtle)', textDecoration: 'none', fontSize: '14px', transition: 'color 0.2s' }}
                                 onMouseEnter={e => e.target.style.color = 'var(--text)'}
                                 onMouseLeave={e => e.target.style.color = 'var(--text-subtle)'}>{label}</Link>
                         ))}
@@ -69,24 +70,26 @@ const Footer = () => {
                 </div>
 
             </div>
-            {/* Newsletter */}
+            {/* Newsletter Section */}
             <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', gap: '24px', width: '100%', maxWidth: '1064px', padding: '48px 24px 24px 24px', fontSize: '14px', fontStyle: 'normal', fontWeight: '500', lineHeight: '160%', color: '#9c9c9d', letterSpacing: '.2px', borderTop: '1px solid var(--border-strong)', boxSizing: 'border-box' }}>
 
+                {/* Description */}
                 <div style={{ maxWidth: '260px', boxSizing: 'border-box' }}>
                     <h4 style={{ color: 'var(--text)', margin: 0 }}>Suscribe to our newsletter.</h4>
                     <p>Get updates and news in your inbox. <br />We promise : No SPAM.</p>
                 </div>
 
+                {/* Form */}
                 <div style={{ maxWidth: '430px', display: 'block' }}>
                     <form action="submit" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px', color: 'rgba(255,255,255,.4)', boxSizing: 'border-box' }}>
                         <div>
-
+                            {/* Input email address */}
                             <div style={{ position: 'relative', display: 'block' }}>
                                 <input type="email" placeholder='idriss@404job.com' style={{ position: 'relative', width: '100%', height: '42px', padding: '8px 12px', fontSize: '14px', fontStyle: 'normal', fontWeight: '500', color: 'var(--text)', background: 'var(--login-input-muted)', border: '1px solid var(--login-input-muted)', borderRadius: '8px', outline: 'none', transition: 'color .3s ease, border .3s ease' }} />
                             </div>
 
                         </div>
-
+                        {/* Submit button */}
                         <div
                             onMouseEnter={() => setIsHovered(true)}
                             onMouseLeave={() => setIsHovered(false)}
@@ -95,7 +98,7 @@ const Footer = () => {
                             <span style={{ position: 'absolute', right: 0, left: 0, zIndex: 0, width: '100%', height: '75%', background: 'conic-gradient(from 136.95deg at 50% 50%, #EF8354 -55.68deg, #EF8354 113.23deg, #EF8354 195deg, #82FF9E 304.32deg, #EF8354 473.23deg)', filter: 'blur(32px)', borderRadius: '6px', opacity: isHovered ? 0.6 : 0, transition: 'opacity .3s ease-in-out', transform: 'translateZ(0)', willChange: 'opacity', }}></span>
 
                         </div>
-
+                        {/* Legal Notice */}
                         <span style={{ gridColumn: 'span 2', fontSize: '12px', fontWeight: '400', lineHeight: '18px', letterSpacing: '.4px', boxSizing: 'border-box', color: 'var(--text-subtle)' }}>
                             By submitting your email adress, you agree to receive 404Job's monthly newsletter. For more information, please read our <a href="/" style={{ color: 'var(--text-subtle)', textDecorationLine: 'none', boxSizing: 'border-box' }}>privacy policy</a>. You can always withdraw your consent.
                         </span>
