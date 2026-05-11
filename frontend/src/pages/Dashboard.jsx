@@ -9,14 +9,10 @@ import Footer from '../components/footer';
 const Dashboard = () => {
 
 
-    useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 40);
-        window.addEventListener('scroll', onScroll);
-        return () => window.removeEventListener('scroll', onScroll);
-    }, []);
 
-    return (
-        <div style={{ minHeight: '100vh', width: '100%', maxWidth: '100vw', margin: '0 auto', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Syne', sans-serif", overflowX: 'hidden', alignItems: 'center' }}>
+
+  return (
+    <div style={{ minHeight: '100vh', width: '100%', maxWidth: '100vw', margin: '0 auto', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Syne', sans-serif", overflowX: 'hidden', alignItems: 'center' }}>
 
 
 
@@ -27,10 +23,10 @@ const Dashboard = () => {
 
 
 
-            {/* FOOTER */}
-            < Footer />
+      {/* FOOTER */}
+      < Footer />
 
-            <style>{`
+      <style>{`
             @keyframes rotateGlow {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(0deg); }
@@ -49,8 +45,8 @@ const Dashboard = () => {
         
       `}</style>
 
-        </div >
-    );
+    </div >
+  );
 };
 
 export default Dashboard;
