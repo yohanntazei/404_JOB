@@ -41,19 +41,18 @@ const ALL_OFFERS = [
     company: '222',
     publishedAt: '2026-05-07',
     description: 'Incididunt non ex ex amet aute id et eu. Elit excepteur quis dolor. Nostrud aute enim Lorem Lorem duis duis voluptate amet sunt anim dolore duis aliqua veniam cillum. Id labore consectetur ad ipsum labore dolore Lorem ea enim sint consectetur elit. Enim amet fugiat irure excepteur amet esse. Sunt veniam fugiat et dolor amet officia deserunt cillum esse ut eu anim aliquip quis. Reprehenderit proident mollit laborum qui magna consectetur anim aute voluptate duis excepteur.',
-    salary: '38-42k€',
+    salary: '55-78k€',
     skills: ['SQL', 'Python', 'Power BI'],
     location: 'Lyon',
     contractType: 'Fixed term',
     remoteType: '100% Teleworking',
     companyType: 'Service Company',
-    experience: 0,
+    experience: 5,
   },
 ];
 // For test purpose end
 
 const Search = () => {
-  const [filters, setFilters] = useState({});
   const [dateRange, setDateRange] = useState({
     label: 'ALL TIME',
     range: { start: '2000-01-01', end: new Date().toISOString().slice(0, 10) }
@@ -61,45 +60,45 @@ const Search = () => {
   const [offers, setOffers] = useState(ALL_OFFERS);
   const [loading, setLoading] = useState(false);
 
-  // Filters/Date Range
-  const applyFilters = useCallback(() => {
+  const [lastAppliedFilters, setLastAppliedFilters] = useState({});
+
+  const applyAllFilters = (filtersToApply, currentDateRange) => {
     setLoading(true);
-    // Delay
     setTimeout(() => {
       let filtered = [...ALL_OFFERS];
 
-      // Contract
-      if (filters.contractTypes && filters.contractTypes.length > 0) {
-        filtered = filtered.filter(o => filters.contractTypes.includes(o.contractType));
+      // Filters
+      // Contract type
+      if (filtersToApply.contractTypes?.length > 0) {
+        filtered = filtered.filter(o => filtersToApply.contractTypes.includes(o.contractType));
       }
-      // Remote
-      if (filters.remoteTypes && filters.remoteTypes.length > 0) {
-        filtered = filtered.filter(o => filters.remoteTypes.includes(o.remoteType));
+      // Remote type
+      if (filtersToApply.remoteTypes?.length > 0) {
+        filtered = filtered.filter(o => filtersToApply.remoteTypes.includes(o.remoteType));
       }
-      // Min Salary
-      if (filters.salaryMin && Number(filters.salaryMin) > 0) {
+      // Salary
+      if (filtersToApply.salaryMin && Number(filtersToApply.salaryMin) > 0) {
         filtered = filtered.filter(o => {
-          const firstNum = parseInt(o.salary, 10);
-          return !isNaN(firstNum) && firstNum >= Number(filters.salaryMin);
+          const n = parseInt(o.salary, 10);
+          return !isNaN(n) && n >= Number(filtersToApply.salaryMin);
         });
       }
       // Experience
-      if (filters.experienceMin !== undefined || filters.experienceMax !== undefined) {
-        const minExp = Number(filters.experienceMin) || 0;
-        const maxExp = Number(filters.experienceMax) || 20;
-        filtered = filtered.filter(o => {
-          const exp = o.experience ?? 0;
-          return exp >= minExp && exp <= maxExp;
-        });
+      const minExp = filtersToApply.experienceMin !== undefined ? Number(filtersToApply.experienceMin) : 0;
+      const maxExp = filtersToApply.experienceMax !== undefined ? Number(filtersToApply.experienceMax) : 20;
+      filtered = filtered.filter(o => {
+        const exp = o.experience ?? 0;
+        return exp >= minExp && exp <= maxExp;
+      });
+      // Company type
+      if (filtersToApply.companyTypes?.length > 0) {
+        filtered = filtered.filter(o => filtersToApply.companyTypes.includes(o.companyType));
       }
-      // Company Type
-      if (filters.companyTypes && filters.companyTypes.length > 0) {
-        filtered = filtered.filter(o => filters.companyTypes.includes(o.companyType));
-      }
-      // Date range
-      if (dateRange.range) {
-        const start = new Date(dateRange.range.start);
-        const end = new Date(dateRange.range.end);
+
+      // Date
+      if (currentDateRange.range) {
+        const start = new Date(currentDateRange.range.start);
+        const end = new Date(currentDateRange.range.end);
         filtered = filtered.filter(o => {
           const pub = new Date(o.publishedAt);
           return pub >= start && pub < end;
@@ -109,12 +108,18 @@ const Search = () => {
       setOffers(filtered);
       setLoading(false);
     }, 300);
-  }, [filters, dateRange]);
+  };
 
-  // Apply filters
-  useEffect(() => {
-    applyFilters();
-  }, [applyFilters]);
+  const handleApplyFilters = (appliedFilters) => {
+    setLastAppliedFilters(appliedFilters);
+    applyAllFilters(appliedFilters, dateRange);
+  };
+
+  const handleDateRangeSelectAndFilter = (selected) => {
+    setDateRange(selected);
+    applyAllFilters(lastAppliedFilters, selected);
+  };
+
 
   useEffect(() => {
     const onScroll = () => { };
@@ -122,21 +127,11 @@ const Search = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Handlers 
-  // Handler FilterBar
-  const handleApplyFilters = (appliedFilters) => {
-    setFilters(appliedFilters);
-  };
-
-  // handler Date Range
-  const handleDateRangeSelect = (selected) => {
-    setDateRange(selected);
-  };
 
   return (
 
     <div style={{ minHeight: '100vh', width: '100%', maxWidth: '100%', margin: '0 auto', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Syne', sans-serif", alignItems: 'center', animation: 'fadeUp 0.5s ease-in-out' }}>
-      <FilterBar filters={filters} onChange={setFilters} onApply={handleApplyFilters} />
+      <FilterBar onApply={handleApplyFilters} />
 
       {/* Illustration */}
       <div style={{ marginTop: '0', display: 'flex', height: '100%', width: '100%', maxHeight: '100px', boxSizing: 'border-box', overflow: 'hidden', justifyContent: 'center' }}>
@@ -160,7 +155,7 @@ const Search = () => {
               </div>
               {/* Date Range Dropdown */}
               <div style={{ display: 'flex', width: '100%', maxWidth: 'fit-content', padding: 0, position: 'relative', height: 'fit-content', minHeight: '0%', maxHeight: '100%', alignContent: 'center', alignItems: 'center', boxSizing: 'border-box' }}>
-                <DateRangeDropdown selectedLabel={dateRange.label} onSelect={handleDateRangeSelect} />
+                <DateRangeDropdown selectedLabel={dateRange.label} onSelect={handleDateRangeSelectAndFilter} />
               </div>
             </div>
 

@@ -1,5 +1,5 @@
 // components/search-filter-bar.jsx
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 // Filters options
 const CONTRACT_TYPES = ['Permanent contract', 'Fixed term', 'Internship', 'Apprenticeship', 'Spontaneous Applications'];
@@ -17,17 +17,10 @@ const initialFilters = {
 };
 
 // Main component
-const FilterBar = ({ filters, onChange, onApply }) => {
+const FilterBar = ({ onApply }) => {
     const [isExpanded, setIsExpanded] = useState(false);
-    const [localFilters, setLocalFilters] = useState({
-        ...initialFilters,
-        ...filters,
-    });
+    const [localFilters, setLocalFilters] = useState(initialFilters);
 
-    // Sync filters
-    useEffect(() => {
-        setLocalFilters(prev => ({ ...prev, ...filters }));
-    }, [filters]);
 
     // Handlers
     const handleCheckboxGroup = (field, value, checked) => {
