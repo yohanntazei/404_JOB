@@ -2,62 +2,105 @@
 
 ## Why
 
-The project needs a local setup that is easy for the whole team to run, understand, and extend.
-The chosen architecture separates the application into three services:
+The project architecture was designed to satisfy two constraints at the same time:
+
+- provide a local platform that the whole team can start and work on quickly
+- keep a structure close to a real deployable full stack application
+
+The chosen split is based on three services:
 
 - `frontend` for the user interface
-- `backend` for the API, authentication, ingestion, and business logic
-- `database` for persistent storage
+- `backend` for the REST API, authentication, ingestion, and business logic
+- `database` for persistent relational storage
 
-This service split matches the project requirements and gives each part of the team a clear workspace without forcing application code into a single container.
+This separation matches the project requirements, keeps responsibilities clear between team members, and avoids coupling the UI, API, and persistence layers into a single runtime.
 
 ## How
 
-The local stack is orchestrated with Docker Compose through `docker-compose.yml`.
+The platform is orchestrated locally with Docker Compose through `docker-compose.yml`.
 
-Current infrastructure choices:
+### Service layout
 
-- one Compose file to start the full stack locally
+`frontend`
+
+- runs the React and Vite application
+- exposes port `3000`
+- depends on the backend service
+
+`backend`
+
+- runs the Node.js and Express API
+- exposes port `3001`
+- provides authentication, protected routes, offer APIs, and ingestion entrypoints
+- communicates with PostgreSQL through `DB_HOST=database`
+
+`database`
+
+- runs PostgreSQL
+- stores persistent data for users, roles, and offers
+- uses a dedicated Docker volume so data survives container restarts
+
+### Runtime choices
+
+The current stack uses:
+
+- one Docker Compose file for local orchestration
 - one dedicated bridge network, `app_network`, for service-to-service communication
-- one persistent Docker volume, `db_data`, for database storage
+- one persistent volume, `db_data`, for database durability
 - environment-based configuration through `devops/.env.example`
-- one GitHub Actions workflow for repository and Compose validation in `.github/workflows/ci.yml`
+- service healthchecks to make startup order more reliable
 
-Service communication is expected to follow Docker service naming:
+The backend currently exposes a `/health` endpoint used by Compose healthchecks.
+The database health is checked with `pg_isready`.
 
-- frontend reaches backend through the backend container or exposed port
-- backend reaches the database through `DB_HOST=database`
+### Security-aware infrastructure choices
 
-This setup keeps local onboarding simple:
+Even at the architecture level, some choices were made to support security and maintainability:
+
+- secrets are expected through environment variables rather than source code constants
+- authentication is handled in the backend layer, not in the frontend
+- role-based authorization is enforced server-side
+- refresh tokens are stored as hashes in the database rather than as plain values
+
+### Local run experience
+
+The intended local entrypoint is:
 
 ```bash
 docker compose up --build
 ```
 
+This keeps onboarding simple for the team and stays aligned with the subject requirement of starting the full platform with one command.
+
 ## Trade-off
 
-This architecture favors clarity and fast onboarding over production-grade complexity.
+This architecture favors clarity, team autonomy, and fast local setup over production-grade infrastructure complexity.
 
 Benefits:
 
-- simple for a student team to run and debug locally
-- aligns with the subject requirement of three services
-- keeps infrastructure decisions understandable for the final presentation
+- simple to understand and present
+- good separation between UI, API, and persistence
+- easy for a four-person team to work on in parallel
+- compatible with a future deployment-oriented setup
 
 Limits:
 
 - no reverse proxy yet
-- no dedicated production configuration yet
-- no orchestration beyond Docker Compose
-- no monitoring or secret manager integrated yet
+- no HTTPS termination layer yet
+- no monitoring or observability stack yet
+- no production-specific Compose override yet
+- no external secret manager yet
 
 ## Rejected Alternative
 
-One alternative was to place the whole project in a single application container with only a separate database container.
-That approach would reduce initial setup effort, but it would blur responsibility boundaries between frontend and backend and make the project less representative of a real multi-service platform.
+One alternative was to run the whole application inside a single application container with only a separate database container.
+That option would have reduced the initial setup effort, but it would also have mixed frontend and backend concerns, made ownership boundaries less clear, and reduced the credibility of the project as a real platform architecture.
 
 ## Evidence
 
-- Compose orchestration: `docker-compose.yml`
-- Environment contract: `devops/.env.example`
+- local orchestration: `docker-compose.yml`
+- environment contract: `devops/.env.example`
 - CI workflow: `.github/workflows/ci.yml`
+- backend entrypoint and middleware stack: `backend/src/app.js`
+- authentication and token flow: `backend/src/controllers/auth.controller.js`, `backend/src/services/token.service.js`
+- database initialization: `database/migrations/001_init.sql`
