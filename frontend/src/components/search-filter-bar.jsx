@@ -1,5 +1,5 @@
 // components/search-filter-bar.jsx
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
 // Filters options
 const CONTRACT_TYPES = ['Permanent contract', 'Fixed term', 'Internship', 'Apprenticeship', 'Spontaneous Applications'];

@@ -1,5 +1,5 @@
 // components/date-range-dropdown.jsx
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 const DATE_OPTIONS = [
     {

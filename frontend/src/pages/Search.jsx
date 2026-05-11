@@ -86,7 +86,7 @@ const Search = () => {
       // Experience
       if (filters.experienceMin !== undefined || filters.experienceMax !== undefined) {
         const minExp = Number(filters.experienceMin) || 0;
-        const maxExp = Number(filters.experienceMax) ?? 20;
+        const maxExp = Number(filters.experienceMax) || 20;
         filtered = filtered.filter(o => {
           const exp = o.experience ?? 0;
           return exp >= minExp && exp <= maxExp;

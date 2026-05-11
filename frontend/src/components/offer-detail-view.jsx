@@ -1,5 +1,4 @@
 // components/offer-detail-view.jsx
-import React from 'react';
 
 const OfferDetailView = ({ offer }) => {
 
@@ -207,24 +206,5 @@ const skillTagStyle = {
     cursor: 'pointer', transition: 'all 0.2s'
 };
 
-const scoreBarContainerStyle = {
-    width: '100%',
-    height: '12px',
-    backgroundColor: '#eee',
-    borderRadius: '6px',
-    overflow: 'hidden',
-    marginBottom: '8px',
-};
-
-const scoreBarFillStyle = {
-    height: '100%',
-    backgroundColor: '#FF8C00',
-    borderRadius: '6px',
-};
-
-const scoreTextStyle = {
-    fontSize: '0.9rem',
-    color: '#666',
-};
 
 export default OfferDetailView;

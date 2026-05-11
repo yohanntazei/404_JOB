@@ -66,20 +66,28 @@ const OfferDetail = () => {
   }, []);
 
   useEffect(() => {
-    setLoading(true);
+    let cancelled = false;
+    const fetchOffer = async () => {
+      setLoading(true);
 
-    const timer = setTimeout(() => {
-      const found = ALL_OFFERS.find(o => o.id === parseInt(id));
-      if (found) {
-        setOffer(found);
-        setError(null);
-      } else {
-        setError('Offer not found.');
-        setOffer(null);
-      }
-      setLoading(false);
-    }, 300);
-    return () => clearTimeout(timer);
+      const timer = setTimeout(() => {
+        const found = ALL_OFFERS.find(o => o.id === parseInt(id));
+        if (!cancelled) {
+          if (found) {
+            setOffer(found);
+            setError(null);
+          } else {
+            setError('Offer not found.');
+            setOffer(null);
+          }
+          setLoading(false);
+        }
+      }, 300);
+      return () => clearTimeout(timer);
+    };
+    fetchOffer();
+    return () => { cancelled = true; };
+
   }, [id]);
 
 
