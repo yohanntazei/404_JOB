@@ -66,31 +66,39 @@ const OfferDetail = () => {
   }, []);
 
   useEffect(() => {
-    setLoading(true);
+    let cancelled = false;
+    const fetchOffer = async () => {
+      setLoading(true);
 
-    const timer = setTimeout(() => {
-      const found = ALL_OFFERS.find(o => o.id === parseInt(id));
-      if (found) {
-        setOffer(found);
-        setError(null);
-      } else {
-        setError('Offer not found.');
-        setOffer(null);
-      }
-      setLoading(false);
-    }, 300);
-    return () => clearTimeout(timer);
+      const timer = setTimeout(() => {
+        const found = ALL_OFFERS.find(o => o.id === parseInt(id));
+        if (!cancelled) {
+          if (found) {
+            setOffer(found);
+            setError(null);
+          } else {
+            setError('Offer not found.');
+            setOffer(null);
+          }
+          setLoading(false);
+        }
+      }, 300);
+      return () => clearTimeout(timer);
+    };
+    fetchOffer();
+    return () => { cancelled = true; };
+
   }, [id]);
 
 
   if (loading) {
-    return
-    <div style={{ padding: '40px', textAlign: 'center', marginTop: '80px', color: 'var(--text)' }}>Loading...</div>;
+    return (
+      <div style={{ padding: '40px', textAlign: 'center', marginTop: '85px', color: 'var(--text)', fontFamily: "'Syne', sans-serif" }}>Loading...</div>);
   }
 
   if (error) {
-    return
-    <div style={{ padding: '40px', textAlign: 'center', marginTop: '80px', color: 'red' }}>{error}</div>;
+    return (
+      <div style={{ padding: '40px', textAlign: 'center', marginTop: '85px', color: 'red', fontFamily: "'Syne', sans-serif" }}>{error}</div>);
   }
 
   if (!offer) {

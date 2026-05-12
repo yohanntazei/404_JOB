@@ -1,5 +1,5 @@
 // components/search-bar.jsx
-import React, { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 
 const SearchBar = ({ onSearch, isLoading = false }) => {
     const [query, setQuery] = useState('');      // Job
@@ -23,7 +23,6 @@ const SearchBar = ({ onSearch, isLoading = false }) => {
         height: '100%',
         overflow: 'visible',
         width: '100%',
-        height: '100%',
         position: 'relative'
     };
 

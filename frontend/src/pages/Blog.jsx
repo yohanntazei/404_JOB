@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import CTA from '../components/cta';
 import Footer from '../components/footer';
 
 
