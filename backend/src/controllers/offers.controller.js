@@ -1,5 +1,4 @@
 const Offer = require("../models/Offer.model");
-const { getRecommendations } = require("../data/ai/recommender");
 
 const listOffers = async (req, res, next) => {
   try {
@@ -39,6 +38,7 @@ const getOfferById = async (req, res, next) => {
 
 const getOfferRecommendations = async (req, res, next) => {
   try {
+    const { getRecommendations } = require("../data/ai/recommender");
     const offers = await Offer.findAllForRecommendations();
     const targetOffer = offers.find((offer) => offer.id === req.params.id);
 
