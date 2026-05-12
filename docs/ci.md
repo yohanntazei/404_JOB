@@ -42,7 +42,8 @@ All jobs use `runs-on: self-hosted` to match the updated project requirement.
 `compose-check`
 
 - prepares a local `.env` file from `devops/.env.example`
-- validates `docker-compose.yml` through `docker compose config`
+- validates `docker-compose.yml` through Docker Compose
+- supports both the Docker Compose v2 plugin (`docker compose`) and the legacy binary (`docker-compose`) depending on the self-hosted runner setup
 
 ### Quality strategy
 
@@ -68,6 +69,7 @@ Benefits:
 Limits:
 
 - execution depends on self-hosted runner availability in the GitHub organization
+- Docker Compose availability depends on the self-hosted runner setup
 - no caching strategy is configured yet
 - no deployment stage is configured
 - some checks still depend on unfinished frontend and backend work
