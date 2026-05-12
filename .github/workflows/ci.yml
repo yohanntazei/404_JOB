@@ -110,4 +110,12 @@ jobs:
         run: cp devops/.env.example .env
 
       - name: Validate Docker Compose file
-        run: docker compose config
+        run: |
+          if docker compose version >/dev/null 2>&1; then
+            docker compose config
+          elif command -v docker-compose >/dev/null 2>&1; then
+            docker-compose config
+          else
+            echo "Docker Compose is not available on this self-hosted runner."
+            exit 1
+          fi
