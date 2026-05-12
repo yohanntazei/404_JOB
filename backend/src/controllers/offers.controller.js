@@ -1,4 +1,5 @@
 const Offer = require("../models/Offer.model");
+const { getRecommendations } = require("../data/ai/recommender");
 
 const listOffers = async (req, res, next) => {
   try {
@@ -36,7 +37,25 @@ const getOfferById = async (req, res, next) => {
   }
 };
 
+const getOfferRecommendations = async (req, res, next) => {
+  try {
+    const offers = await Offer.findAllForRecommendations();
+    const targetOffer = offers.find((offer) => offer.id === req.params.id);
+
+    if (!targetOffer) {
+      return res.status(404).json({ error: "Offer not found." });
+    }
+
+    const recommendations = await getRecommendations(targetOffer, offers, 5);
+
+    return res.status(200).json({ data: recommendations });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 module.exports = {
   listOffers,
   getOfferById,
+  getOfferRecommendations,
 };

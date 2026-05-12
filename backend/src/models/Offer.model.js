@@ -155,6 +155,18 @@ const mapOfferForStats = (row) => ({
   skills: [],
 });
 
+const mapOfferForRecommendation = (row) => ({
+  id: row.id,
+  sourceId: row.external_id || row.id,
+  title: row.title,
+  company: row.company,
+  location: row.location,
+  contractTypes: row.contract_type ? [row.contract_type] : [],
+  remote: null,
+  descriptionRaw: row.description || "",
+  skills: [],
+});
+
 const findAllForStats = async () => {
   const result = await db.query(
     `
@@ -172,6 +184,25 @@ const findAllForStats = async () => {
   );
 
   return result.rows.map(mapOfferForStats);
+};
+
+const findAllForRecommendations = async () => {
+  const result = await db.query(
+    `
+      SELECT
+        id,
+        external_id,
+        title,
+        company,
+        location,
+        contract_type,
+        description
+      FROM offers
+      ORDER BY created_at DESC
+    `
+  );
+
+  return result.rows.map(mapOfferForRecommendation);
 };
 
 const upsertFromNormalized = async (offer) => {
@@ -264,6 +295,7 @@ module.exports = {
   findAll,
   findById,
   findAllForStats,
+  findAllForRecommendations,
   upsertFromNormalized,
   upsertManyFromNormalized,
 };

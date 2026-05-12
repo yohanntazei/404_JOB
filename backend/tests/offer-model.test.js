@@ -93,4 +93,36 @@ describe("Offer model persistence", () => {
       },
     ]);
   });
+
+  it("maps offers for recommendations", async () => {
+    db.query.mockResolvedValueOnce({
+      rows: [
+        {
+          id: "11111111-1111-4111-8111-111111111111",
+          external_id: "wld-1",
+          title: "Backend Developer",
+          company: "Acme",
+          location: "Paris",
+          contract_type: "CDI",
+          description: "Build APIs with Node",
+        },
+      ],
+    });
+
+    const offers = await Offer.findAllForRecommendations();
+
+    expect(offers).toEqual([
+      {
+        id: "11111111-1111-4111-8111-111111111111",
+        sourceId: "wld-1",
+        title: "Backend Developer",
+        company: "Acme",
+        location: "Paris",
+        contractTypes: ["CDI"],
+        remote: null,
+        descriptionRaw: "Build APIs with Node",
+        skills: [],
+      },
+    ]);
+  });
 });

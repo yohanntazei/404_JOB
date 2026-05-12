@@ -1,12 +1,19 @@
 jest.mock("../src/models/Offer.model", () => ({
   findAll: jest.fn(),
   findById: jest.fn(),
+  findAllForRecommendations: jest.fn(),
   upsertManyFromNormalized: jest.fn(),
+}));
+
+jest.mock("../src/data/ai/recommender", () => ({
+  getRecommendations: jest.fn(),
 }));
 
 const request = require("supertest");
 const app = require("../src/app");
 const Offer = require("../src/models/Offer.model");
+const { getRecommendations } = require("../src/data/ai/recommender");
+const { signAccessToken } = require("../src/services/token.service");
 
 describe("offers routes", () => {
   const offer = {
@@ -18,6 +25,12 @@ describe("offers routes", () => {
     salaryMin: 45000,
     salaryMax: 60000,
   };
+
+  const userToken = signAccessToken({
+    id: "user-id",
+    email: "user@example.com",
+    role: "user",
+  });
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -87,5 +100,51 @@ describe("offers routes", () => {
     expect(response.status).toBe(400);
     expect(response.body.error).toMatch(/salaryMin must be a number/i);
     expect(Offer.findAll).not.toHaveBeenCalled();
+  });
+
+  it("rejects recommendations without authentication", async () => {
+    const response = await request(app).get(
+      "/api/offers/11111111-1111-4111-8111-111111111111/recommendations"
+    );
+
+    expect(response.status).toBe(401);
+    expect(Offer.findAllForRecommendations).not.toHaveBeenCalled();
+  });
+
+  it("returns recommendations for authenticated users", async () => {
+    const targetOffer = {
+      id: "11111111-1111-4111-8111-111111111111",
+      sourceId: "wld-1",
+      title: "Backend Developer",
+      skills: [],
+    };
+    const similarOffer = {
+      id: "22222222-2222-4222-8222-222222222222",
+      sourceId: "wld-2",
+      title: "Node Developer",
+      skills: [],
+    };
+
+    Offer.findAllForRecommendations.mockResolvedValueOnce([targetOffer, similarOffer]);
+    getRecommendations.mockResolvedValueOnce([{ offer: similarOffer, score: 0.87 }]);
+
+    const response = await request(app)
+      .get("/api/offers/11111111-1111-4111-8111-111111111111/recommendations")
+      .set("Authorization", `Bearer ${userToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toEqual([{ offer: similarOffer, score: 0.87 }]);
+    expect(getRecommendations).toHaveBeenCalledWith(targetOffer, [targetOffer, similarOffer], 5);
+  });
+
+  it("returns 404 for recommendations when the target offer does not exist", async () => {
+    Offer.findAllForRecommendations.mockResolvedValueOnce([]);
+
+    const response = await request(app)
+      .get("/api/offers/11111111-1111-4111-8111-111111111111/recommendations")
+      .set("Authorization", `Bearer ${userToken}`);
+
+    expect(response.status).toBe(404);
+    expect(getRecommendations).not.toHaveBeenCalled();
   });
 });
