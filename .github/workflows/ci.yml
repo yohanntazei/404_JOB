@@ -115,6 +115,8 @@ jobs:
             docker compose config
           elif command -v docker-compose >/dev/null 2>&1; then
             docker-compose config
+          elif docker info >/dev/null 2>&1; then
+            docker run --rm -v "$PWD:/workspace" -w /workspace docker/compose:1.29.2 config
           else
             echo "Docker Compose is not available on this self-hosted runner."
             exit 1
