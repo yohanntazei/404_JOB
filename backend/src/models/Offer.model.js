@@ -142,6 +142,38 @@ const findById = async (id) => {
   return mapOffer(result.rows[0]);
 };
 
+const mapOfferForStats = (row) => ({
+  id: row.id,
+  title: row.title,
+  company: row.company,
+  location: row.location,
+  contractTypes: row.contract_type ? [row.contract_type] : [],
+  remote: null,
+  salaryMin: row.salary_min,
+  salaryMax: row.salary_max,
+  requiredExperience: null,
+  skills: [],
+});
+
+const findAllForStats = async () => {
+  const result = await db.query(
+    `
+      SELECT
+        id,
+        title,
+        company,
+        location,
+        contract_type,
+        salary_min,
+        salary_max
+      FROM offers
+      ORDER BY created_at DESC
+    `
+  );
+
+  return result.rows.map(mapOfferForStats);
+};
+
 const upsertFromNormalized = async (offer) => {
   const contractType = Array.isArray(offer.contractTypes)
     ? offer.contractTypes[0] || null
@@ -231,6 +263,7 @@ const upsertManyFromNormalized = async (offers) => {
 module.exports = {
   findAll,
   findById,
+  findAllForStats,
   upsertFromNormalized,
   upsertManyFromNormalized,
 };
