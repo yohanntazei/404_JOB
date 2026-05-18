@@ -41,3 +41,5 @@ backend/package-lock.json
 
 node_modules/
 .cache/
+
+devops/.env.example
