@@ -17,6 +17,9 @@ const mapOffer = (row) => {
     source: row.source,
     url: row.url,
     description: row.description,
+    skills: row.skills ?? [],
+    remote: row.remote ?? null,
+    requiredExperience: row.required_experience ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -148,11 +151,11 @@ const mapOfferForStats = (row) => ({
   company: row.company,
   location: row.location,
   contractTypes: row.contract_type ? [row.contract_type] : [],
-  remote: null,
+  remote: row.remote ?? null,
   salaryMin: row.salary_min,
   salaryMax: row.salary_max,
-  requiredExperience: null,
-  skills: [],
+  requiredExperience: row.required_experience ?? null,
+  skills: row.skills ?? [],
 });
 
 const mapOfferForRecommendation = (row) => ({
@@ -177,7 +180,10 @@ const findAllForStats = async () => {
         location,
         contract_type,
         salary_min,
-        salary_max
+        salary_max,
+        skills,
+        remote,
+        required_experience
       FROM offers
       ORDER BY created_at DESC
     `
@@ -205,6 +211,11 @@ const findAllForRecommendations = async () => {
   return result.rows.map(mapOfferForRecommendation);
 };
 
+const toSafeInt = (val) => {
+  const n = parseInt(val, 10);
+  return Number.isFinite(n) ? n : null;
+};
+
 const upsertFromNormalized = async (offer) => {
   const contractType = Array.isArray(offer.contractTypes)
     ? offer.contractTypes[0] || null
@@ -222,9 +233,12 @@ const upsertFromNormalized = async (offer) => {
         salary_max,
         source,
         url,
-        description
+        description,
+        skills,
+        remote,
+        required_experience
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
       ON CONFLICT (external_id)
       DO UPDATE SET
         title = EXCLUDED.title,
@@ -236,6 +250,9 @@ const upsertFromNormalized = async (offer) => {
         source = EXCLUDED.source,
         url = EXCLUDED.url,
         description = EXCLUDED.description,
+        skills = EXCLUDED.skills,
+        remote = EXCLUDED.remote,
+        required_experience = EXCLUDED.required_experience,
         updated_at = NOW()
       RETURNING
         id,
@@ -249,6 +266,9 @@ const upsertFromNormalized = async (offer) => {
         source,
         url,
         description,
+        skills,
+        remote,
+        required_experience,
         created_at,
         updated_at
     `,
@@ -263,6 +283,9 @@ const upsertFromNormalized = async (offer) => {
       offer.source,
       offer.url || null,
       offer.description,
+      offer.skills ?? [],
+      offer.remote ?? null,
+      toSafeInt(offer.requiredExperience),
     ]
   );
 
