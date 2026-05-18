@@ -10,13 +10,13 @@ jest.mock("../src/models/Role.model", () => ({
   findDefaultUserRole: jest.fn(),
 }));
 
-jest.mock("bcrypt", () => ({
+jest.mock("bcryptjs", () => ({
   hash: jest.fn(),
   compare: jest.fn(),
 }));
 
 const request = require("supertest");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 const app = require("../src/app");
 const User = require("../src/models/User.model");
 const Role = require("../src/models/Role.model");
