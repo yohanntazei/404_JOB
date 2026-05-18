@@ -1,0 +1,4 @@
+ALTER TABLE offers
+  ADD COLUMN IF NOT EXISTS skills        TEXT[]       NOT NULL DEFAULT '{}',
+  ADD COLUMN IF NOT EXISTS remote        VARCHAR(50),
+  ADD COLUMN IF NOT EXISTS required_experience INTEGER;
