@@ -23,6 +23,9 @@ describe("Offer model persistence", () => {
       source: "welovedevs",
       url: null,
       description: "Build APIs",
+      skills: [],
+      remote: null,
+      required_experience: null,
       created_at: new Date("2026-01-01T00:00:00.000Z"),
       updated_at: new Date("2026-01-01T00:00:00.000Z"),
     };
@@ -54,6 +57,9 @@ describe("Offer model persistence", () => {
       "welovedevs",
       null,
       "Build APIs",
+      [],
+      null,
+      null,
     ]);
   });
 
