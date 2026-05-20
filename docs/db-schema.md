@@ -56,6 +56,7 @@ Current intended values:
 - `skills`: normalized list of skills
 - `remote`: remote work policy when available
 - `required_experience`: required experience level when available
+- `created_by`: optional foreign key to the user who created the offer
 - `created_at`: creation timestamp
 - `updated_at`: update timestamp
 
@@ -63,8 +64,9 @@ Current intended values:
 
 - one role can be assigned to many users
 - each user must have exactly one role
-- offers are currently stored independently from users
-- company users can manage company-owned offers through the backend company routes
+- imported offers can exist without a creator
+- company-created offers can be linked to the user who created them through `offers.created_by`
+- company users can manage their own company-created offers through the backend company routes
 
 ### Constraints currently defined
 
@@ -72,6 +74,7 @@ Current intended values:
 - `users.email` is unique and required
 - `users.role_id` is required and references `roles.id`
 - `offers.external_id` is unique when present
+- `offers.created_by` references `users.id` and is set to `NULL` if the user is deleted
 - primary keys are defined on all three tables
 
 ### Migrations
@@ -89,6 +92,12 @@ Current intended values:
 - adds `skills`
 - adds `remote`
 - adds `required_experience`
+
+`003_add_offer_created_by.sql`
+
+- adds `created_by`
+- links company-created offers to `users.id`
+- keeps offers when the creator user is deleted by setting `created_by` to `NULL`
 
 ### Development seed
 
@@ -116,6 +125,7 @@ Limits:
 - no normalization of companies or locations yet
 - no explicit indexing strategy beyond primary and unique constraints yet
 - offers are not yet linked to user-level actions such as bookmarks or applications
+- company ownership is stored directly on `offers` rather than through a separate company table
 
 ## Assumptions And Possible Changes
 
@@ -129,7 +139,7 @@ The following points may still change later:
 
 ## Evidence
 
-- schema migrations: `database/migrations/001_init.sql`, `database/migrations/002_add_offer_rich_fields.sql`
+- schema migrations: `database/migrations/001_init.sql`, `database/migrations/002_add_offer_rich_fields.sql`, `database/migrations/003_add_offer_created_by.sql`
 - development seed: `database/seeds/seed_dev.sql`
 - role and user mapping: `backend/src/models/Role.model.js`, `backend/src/models/User.model.js`
 - offer mapping and persistence: `backend/src/models/Offer.model.js`
