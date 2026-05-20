@@ -14,7 +14,8 @@ The current schema is designed to keep the first version simple, relational, and
 ## How
 
 The current database target is PostgreSQL.
-The schema is initialized from `database/migrations/001_init.sql` and seeded with default roles from the same migration.
+The schema is initialized from SQL migrations in `database/migrations/`.
+Development seed data is defined in `database/seeds/seed_dev.sql`.
 
 ### Main entities
 
@@ -26,6 +27,7 @@ The schema is initialized from `database/migrations/001_init.sql` and seeded wit
 Current intended values:
 
 - `user`
+- `company`
 - `admin`
 
 `users`
@@ -51,6 +53,9 @@ Current intended values:
 - `source`: source platform name
 - `url`: original offer URL
 - `description`: normalized offer description
+- `skills`: normalized list of skills
+- `remote`: remote work policy when available
+- `required_experience`: required experience level when available
 - `created_at`: creation timestamp
 - `updated_at`: update timestamp
 
@@ -59,6 +64,7 @@ Current intended values:
 - one role can be assigned to many users
 - each user must have exactly one role
 - offers are currently stored independently from users
+- company users can manage company-owned offers through the backend company routes
 
 ### Constraints currently defined
 
@@ -67,6 +73,27 @@ Current intended values:
 - `users.role_id` is required and references `roles.id`
 - `offers.external_id` is unique when present
 - primary keys are defined on all three tables
+
+### Migrations
+
+`001_init.sql`
+
+- enables UUID generation
+- creates `roles`
+- creates `users`
+- creates `offers`
+- inserts default roles
+
+`002_add_offer_rich_fields.sql`
+
+- adds `skills`
+- adds `remote`
+- adds `required_experience`
+
+### Development seed
+
+`database/seeds/seed_dev.sql` currently ensures the default roles exist and creates or updates a development admin account.
+This seed is intended for local development and demonstrations, not for production credentials.
 
 ### Persistence strategy
 
@@ -80,13 +107,13 @@ This schema favors clarity and implementation speed over advanced modeling.
 Benefits:
 
 - easy to understand and present
-- enough structure for authentication, authorization, and offer ingestion
+- enough structure for authentication, authorization, offer ingestion, analytics, and recommendations
 - consistent with the current backend models and SQL queries
 
 Limits:
 
 - no audit or event tables yet
-- no normalization of companies, locations, or skills yet
+- no normalization of companies or locations yet
 - no explicit indexing strategy beyond primary and unique constraints yet
 - offers are not yet linked to user-level actions such as bookmarks or applications
 
@@ -95,13 +122,15 @@ Limits:
 This document reflects the current repository state and is expected to evolve with the backend and data layers.
 The following points may still change later:
 
-- additional offer fields for analytics or AI features
+- additional offer fields if analytics or AI features require more detail
 - dedicated tables for user preferences, saved offers, or ingestion history
 - extra indexes for search and filtering performance
 - stricter constraints depending on final business rules
 
 ## Evidence
 
-- schema migration: `database/migrations/001_init.sql`
+- schema migrations: `database/migrations/001_init.sql`, `database/migrations/002_add_offer_rich_fields.sql`
+- development seed: `database/seeds/seed_dev.sql`
 - role and user mapping: `backend/src/models/Role.model.js`, `backend/src/models/User.model.js`
+- offer mapping and persistence: `backend/src/models/Offer.model.js`
 - database connection target: `backend/src/config/db.js`
