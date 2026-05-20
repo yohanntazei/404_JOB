@@ -7,6 +7,7 @@ const offersRoutes = require("./routes/offers.routes");
 const adminRoutes = require("./routes/admin.routes");
 const ingestRoutes = require("./routes/ingest.routes");
 const statsRoutes = require("./routes/stats.routes");
+const companyRoutes = require("./routes/company.routes");
 const { apiLimiter } = require("./middlewares/rateLimit.middleware");
 const { notFound, errorHandler } = require("./middlewares/error.middleware");
 
@@ -29,6 +30,7 @@ app.use("/api/offers", offersRoutes);
 app.use("/api/stats", statsRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/ingest", ingestRoutes);
+app.use("/api/company", companyRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
