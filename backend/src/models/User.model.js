@@ -93,10 +93,26 @@ const clearRefreshTokenHash = async (id) => {
   return updateRefreshTokenHash(id, null);
 };
 
+const findAll = async () => {
+  const result = await db.query(`${userSelect} ORDER BY users.created_at DESC`);
+  return result.rows.map(mapUser);
+};
+
+const updateRole = async (id, roleId) => {
+  const result = await db.query(
+    `UPDATE users SET role_id = $2, updated_at = NOW() WHERE id = $1 RETURNING id`,
+    [id, roleId]
+  );
+  if (result.rowCount === 0) return null;
+  return findById(id);
+};
+
 module.exports = {
   create,
   findByEmail,
   findById,
+  findAll,
+  updateRole,
   updateRefreshTokenHash,
   clearRefreshTokenHash,
 };
