@@ -7,6 +7,7 @@ const Footer = () => {
 
     return (
         <footer style={{
+            fontFamily: "'DM Sans', sans-serif",
             position: 'relative',
             display: 'flex',
             flexDirection: 'column',
@@ -22,7 +23,7 @@ const Footer = () => {
             boxSizing: 'border-box'
         }}>
             {/* Triple Grid Columns */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(144px, 1fr))', gap: '32px', width: '100%', maxWidth: '1064px', paddingTop: '96px', paddingLeft: '24px', boxSizing: 'border-box' }}>
+            <div className="footer-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(144px, 1fr))', gap: '32px', width: '100%', maxWidth: '1064px', paddingTop: '96px', paddingLeft: '24px', boxSizing: 'border-box' }}>
                 {/* Column 1 */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
                     {/* Title */}
@@ -31,7 +32,7 @@ const Footer = () => {
                     </div>
                     {/* Links */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                        {[['AI Engineer', '/'], ['Data Scientist', '/'], ['Cloud Engineer', '/'], ['DevOps Engineer', '/'], ['Full-Stack Developer', '/'], ['Cybersecurity Analyst', '/']].map(([label, to]) => (
+                        {[['AI Engineer', '/search'], ['Data Scientist', '/search'], ['Cloud Engineer', '/search'], ['DevOps Engineer', '/search'], ['Full-Stack Developer', '/search'], ['Cybersecurity Analyst', '/search']].map(([label, to]) => (
                             <Link key={label} to={to} style={{ color: 'var(--text-subtle)', textDecoration: 'none', fontSize: '14px', transition: 'color 0.2s' }}
                                 onMouseEnter={e => e.target.style.color = 'var(--text)'}
                                 onMouseLeave={e => e.target.style.color = 'var(--text-subtle)'}>{label}</Link>
@@ -46,7 +47,7 @@ const Footer = () => {
                     </div>
                     {/* Links */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                        {[['Upgrade Your CV', '/'], ['Write The Right Letter', '/'], ['Show Your Skills', '/'], ['Salary: Still A Taboo ?', '/'], ['Upscale Your NetWork', '/'], ['AI Will Replace You ?', '/']].map(([label, to]) => (
+                        {[['Upgrade Your CV', '/blog'], ['Write The Right Letter', '/blog'], ['Show Your Skills', '/blog'], ['Salary: Still A Taboo ?', '/blog'], ['Upscale Your NetWork', '/blog'], ['AI Will Replace You ?', '/blog']].map(([label, to]) => (
                             <Link key={label} to={to} style={{ color: 'var(--text-subtle)', textDecoration: 'none', fontSize: '14px', transition: 'color 0.2s' }}
                                 onMouseEnter={e => e.target.style.color = 'var(--text)'}
                                 onMouseLeave={e => e.target.style.color = 'var(--text-subtle)'}>{label}</Link>
@@ -71,17 +72,17 @@ const Footer = () => {
 
             </div>
             {/* Newsletter Section */}
-            <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', gap: '24px', width: '100%', maxWidth: '1064px', padding: '48px 24px 24px 24px', fontSize: '14px', fontStyle: 'normal', fontWeight: '500', lineHeight: '160%', color: '#9c9c9d', letterSpacing: '.2px', borderTop: '1px solid var(--border-strong)', boxSizing: 'border-box' }}>
+            <div className="footer-newsletter" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', gap: '24px', width: '100%', maxWidth: '1064px', padding: '48px 24px 24px 24px', fontSize: '14px', fontStyle: 'normal', fontWeight: '500', lineHeight: '160%', color: '#9c9c9d', letterSpacing: '.2px', borderTop: '1px solid var(--border-strong)', boxSizing: 'border-box' }}>
 
                 {/* Description */}
                 <div style={{ maxWidth: '260px', boxSizing: 'border-box' }}>
-                    <h4 style={{ color: 'var(--text)', margin: 0 }}>Suscribe to our newsletter.</h4>
+                    <div style={{ color: 'var(--text)', margin: 0 }}>Suscribe to our newsletter.</div>
                     <p>Get updates and news in your inbox. <br />We promise : No SPAM.</p>
                 </div>
 
                 {/* Form */}
                 <div style={{ maxWidth: '430px', display: 'block' }}>
-                    <form action="submit" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px', color: 'rgba(255,255,255,.4)', boxSizing: 'border-box' }}>
+                    <form action="submit" className="footer-form" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px', color: 'rgba(255,255,255,.4)', boxSizing: 'border-box' }}>
                         <div>
                             {/* Input email address */}
                             <div style={{ position: 'relative', display: 'block' }}>

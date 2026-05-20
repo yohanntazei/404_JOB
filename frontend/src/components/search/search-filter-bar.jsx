@@ -32,9 +32,6 @@ const FilterBar = ({ onApply }) => {
         }));
     };
 
-    const handleSingleCheckbox = (field) => {
-        setLocalFilters(prev => ({ ...prev, [field]: !prev[field] }));
-    };
 
     const handleNumberChange = (field, value) => {
         setLocalFilters(prev => ({ ...prev, [field]: Number(value) }));
@@ -57,6 +54,12 @@ const FilterBar = ({ onApply }) => {
         }
     };
 
+    const handleKeyDown = (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            handleToggle();
+        }
+    };
     // Styles
     const wrapperStyle = {
         display: 'flex',
@@ -130,16 +133,6 @@ const FilterBar = ({ onApply }) => {
         margin: '0.5rem 0',
     };
 
-    const buttonStyle = {
-        marginTop: '0.5rem',
-        padding: '0.5rem',
-        background: '#FF8C00',
-        color: '#fff',
-        border: 'none',
-        borderRadius: '1rem',
-        cursor: 'pointer',
-        fontWeight: 600,
-    };
 
     return (
         // Fixed bottom bar
@@ -153,8 +146,9 @@ const FilterBar = ({ onApply }) => {
                             <div style={filterGroupStyle}>
                                 <div style={labelStyle}>Contract type</div>
                                 {CONTRACT_TYPES.map(type => (
-                                    <label key={type} style={checkboxStyle}>
+                                    <label id="contract types" key={type} style={checkboxStyle}>
                                         <input
+                                            id="contract types"
                                             type="checkbox"
                                             checked={localFilters.contractTypes.includes(type)}
                                             onChange={(e) => handleCheckboxGroup('contractTypes', type, e.target.checked)}
@@ -168,8 +162,9 @@ const FilterBar = ({ onApply }) => {
                             <div style={filterGroupStyle}>
                                 <div style={labelStyle}>Remote Work</div>
                                 {REMOTE_TYPES.map(type => (
-                                    <label key={type} style={checkboxStyle}>
+                                    <label id="remote work" key={type} style={checkboxStyle}>
                                         <input
+                                            id="remote work"
                                             type="checkbox"
                                             checked={localFilters.remoteTypes.includes(type)}
                                             onChange={(e) => handleCheckboxGroup('remoteTypes', type, e.target.checked)}
@@ -182,7 +177,9 @@ const FilterBar = ({ onApply }) => {
                             {/* 3. Minimum Salary (slider) */}
                             <div style={filterGroupStyle}>
                                 <div style={labelStyle}>Minimum Salary : {localFilters.salaryMin} K€</div>
+                                <label htmlFor="minimum salary"></label>
                                 <input
+                                    id="minimum salary"
                                     type="range"
                                     min={0}
                                     max={150}
@@ -201,7 +198,9 @@ const FilterBar = ({ onApply }) => {
                                 <div style={{ display: 'flex', gap: '1rem' }}>
                                     <div>
                                         <span>Min</span>
+                                        <label htmlFor="minimum experience slider"></label>
                                         <input
+                                            id="minimum experience slider"
                                             type="range"
                                             min={0}
                                             max={localFilters.experienceMax}
@@ -212,7 +211,9 @@ const FilterBar = ({ onApply }) => {
                                     </div>
                                     <div>
                                         <span>Max</span>
+                                        <label htmlFor="maximum experience slider"></label>
                                         <input
+                                            id="maximum experience slider"
                                             type="range"
                                             min={localFilters.experienceMin}
                                             max={20}
@@ -228,8 +229,9 @@ const FilterBar = ({ onApply }) => {
                             <div style={filterGroupStyle}>
                                 <div style={labelStyle}>Company type</div>
                                 {COMPANY_TYPES.map(type => (
-                                    <label key={type} style={checkboxStyle}>
+                                    <label id="company types" key={type} style={checkboxStyle}>
                                         <input
+                                            id="company types"
                                             type="checkbox"
                                             checked={localFilters.companyTypes.includes(type)}
                                             onChange={(e) => handleCheckboxGroup('companyTypes', type, e.target.checked)}
@@ -339,8 +341,10 @@ const FilterBar = ({ onApply }) => {
                             style={{ width: '100%', overflow: 'hidden', boxSizing: 'border-box' }}
                         >
                             <div
+                                role="button"
                                 className="bar_dropdown-toggle"
                                 onClick={handleToggle}
+                                onKeyDown={handleKeyDown}
                                 role="button"
                                 tabIndex={0}
                                 aria-expanded={isExpanded}
@@ -351,7 +355,8 @@ const FilterBar = ({ onApply }) => {
                                     columnGap: '.5rem',
                                     cursor: 'pointer',
                                     userSelect: 'none',
-                                    boxSizing: 'border-box'
+                                    boxSizing: 'border-box',
+                                    WebkitAppearance: 'button'
                                 }}
                             >
                                 {/* Icon */}

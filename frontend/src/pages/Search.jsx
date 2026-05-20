@@ -1,9 +1,11 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import Footer from '../components/footer';
-import SearchBar from '../components/search-bar';
-import FilterBar from '../components/search-filter-bar';
-import OfferCard from '../components/search-offer-card';
-import DateRangeDropdown from '../components/date-range-dropdown';
+import { useEffect, useState, useCallback } from 'react';
+import Footer from '../components/home/footer';
+import SearchBar from '../components/search/search-bar';
+import FilterBar from '../components/search/search-filter-bar';
+import OfferCard from '../components/search/search-offer-card';
+import DateRangeDropdown from '../components/search/date-range-dropdown';
+import { Helmet } from 'react-helmet-async';
+import './search.css';
 
 // For test purpose
 const ALL_OFFERS = [
@@ -129,54 +131,59 @@ const Search = () => {
 
 
   return (
+    <div>
+      <Helmet>
+        <title>Search</title>
+        <meta name="description" content="Search for job offers" />
+      </Helmet>
 
-    <div style={{ minHeight: '100vh', width: '100%', maxWidth: '100%', margin: '0 auto', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Syne', sans-serif", alignItems: 'center', animation: 'fadeUp 0.5s ease-in-out' }}>
-      <FilterBar onApply={handleApplyFilters} />
+      <main style={{ minHeight: '100vh', width: '100%', maxWidth: '100%', margin: '0 auto', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Syne', sans-serif", alignItems: 'center', animation: 'fadeUp 0.5s ease-in-out' }}>
+        <FilterBar onApply={handleApplyFilters} />
 
-      {/* Illustration */}
-      <div style={{ marginTop: '0', display: 'flex', height: '100%', width: '100%', maxHeight: '100px', boxSizing: 'border-box', overflow: 'hidden', justifyContent: 'center' }}>
-        <img src="/error404.png" alt="Search Illustration" style={{ objectFit: 'cover', width: '100%', height: 'auto', minHeight: '100%', objectPosition: 'bottom', opacity: '0.8' }} />
-      </div>
+        {/* Illustration */}
+        <div style={{ marginTop: '0', display: 'flex', height: '100%', width: '100%', maxHeight: '100px', boxSizing: 'border-box', overflow: 'hidden', justifyContent: 'center' }}>
+          <img src="/error404.png" alt="Search Illustration" style={{ objectFit: 'cover', width: '100%', height: 'auto', minHeight: '100%', objectPosition: 'bottom', opacity: '0.8' }} />
+        </div>
 
-      {/* Search Bar */}
-      <div style={{ display: 'flex', marginLeft: 'auto', marginRight: 'auto', width: '80%', maxWidth: '1200px', padding: '20px 0', boxSizing: 'border-box', position: 'sticky', top: '80px', zIndex: 999 }}>
-        <SearchBar />
-      </div>
+        {/* Search Bar */}
+        <div style={{ display: 'flex', marginLeft: 'auto', marginRight: 'auto', width: '80%', maxWidth: '1200px', padding: '20px 0', boxSizing: 'border-box', position: 'sticky', top: '80px', zIndex: 999 }}>
+          <SearchBar />
+        </div>
 
-      {/* Offers section */}
-      <div style={{ marginTop: '0', display: 'block', minHeight: '100vh', width: '100%', padding: '0 40px 80px', margin: '0 auto', overflow: 'visible', boxSizing: 'border-box', position: 'relative', borderRadius: '16px 16px 0 0', boxShadow: 'var(--search-offers-sec-boxshadow)', scrollBehavior: 'smooth' }}>
-        <div style={{ display: 'flex', marginLeft: 'auto', marginRight: 'auto', width: '100%', maxWidth: '1400px', padding: '0px 0', boxSizing: 'border-box', position: 'relative', top: '0', minHeight: '100%' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 'auto', marginRight: 'auto', width: '100%', maxWidth: '1200px', padding: '20px 0 0 0', boxSizing: 'border-box', position: 'relative', top: '0', minHeight: '100vh', gap: '20px' }}>
+        {/* Offers section */}
+        <div style={{ marginTop: '0', display: 'block', minHeight: '100vh', width: '100%', padding: '0 40px 80px', margin: '0 auto', overflow: 'visible', boxSizing: 'border-box', position: 'relative', borderRadius: '16px 16px 0 0', boxShadow: 'var(--search-offers-sec-boxshadow)', scrollBehavior: 'smooth' }}>
+          <div style={{ display: 'flex', marginLeft: 'auto', marginRight: 'auto', width: '100%', maxWidth: '1400px', padding: '0px 0', boxSizing: 'border-box', position: 'relative', top: '0', minHeight: '100%' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 'auto', marginRight: 'auto', width: '100%', maxWidth: '1200px', padding: '20px 0 0 0', boxSizing: 'border-box', position: 'relative', top: '0', minHeight: '100vh', gap: '20px' }}>
 
-            {/* Stats + Sort */}
-            <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', margin: '0', width: '100%', maxWidth: '1200px', padding: '0', position: 'relative', height: '100%', minHeight: '0%', maxHeight: '80px', color: 'var(--text)', boxSizing: 'border-box', alignContent: 'center', alignItems: 'center' }}>
-              <div style={{ display: 'flex', width: '100%', maxWidth: 'fit-content', padding: 0, position: 'relative', height: '100%', minHeight: '0%', maxHeight: '100%', alignContent: 'center', alignItems: 'center', fontSize: '24px', fontWeight: '600', boxSizing: 'border-box' }}>
-                {offers.length} OFFER(S)
+              {/* Stats + Sort */}
+              <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', margin: '0', width: '100%', maxWidth: '1200px', padding: '0', position: 'relative', height: '100%', minHeight: '0%', maxHeight: '80px', color: 'var(--text)', boxSizing: 'border-box', alignContent: 'center', alignItems: 'center' }}>
+                <div style={{ display: 'flex', width: '100%', maxWidth: 'fit-content', padding: 0, position: 'relative', height: '100%', minHeight: '0%', maxHeight: '100%', alignContent: 'center', alignItems: 'center', fontSize: '24px', fontWeight: '600', boxSizing: 'border-box' }}>
+                  {offers.length} OFFER(S)
+                </div>
+                {/* Date Range Dropdown */}
+                <div style={{ display: 'flex', width: '100%', maxWidth: 'fit-content', padding: 0, position: 'relative', height: 'fit-content', minHeight: '0%', maxHeight: '100%', alignContent: 'center', alignItems: 'center', boxSizing: 'border-box' }}>
+                  <DateRangeDropdown selectedLabel={dateRange.label} onSelect={handleDateRangeSelectAndFilter} />
+                </div>
               </div>
-              {/* Date Range Dropdown */}
-              <div style={{ display: 'flex', width: '100%', maxWidth: 'fit-content', padding: 0, position: 'relative', height: 'fit-content', minHeight: '0%', maxHeight: '100%', alignContent: 'center', alignItems: 'center', boxSizing: 'border-box' }}>
-                <DateRangeDropdown selectedLabel={dateRange.label} onSelect={handleDateRangeSelectAndFilter} />
-              </div>
-            </div>
 
-            {/* Offers List */}
-            <div style={{ display: 'flex', flexDirection: 'column', width: '100%', padding: '0', position: 'relative', margin: '0', flex: 1, alignContent: 'flex-start', alignItems: 'flex-start', gap: '35px', boxSizing: 'border-box' }}>
-              {loading ? (
-                <p>Loading...</p>
-              ) : offers.length === 0 ? (
-                <p style={{ color: '#666' }}>No offers found. Adjust your search/filters.</p>
-              ) : (
-                offers.map(offer => <OfferCard key={offer.id} offer={offer} />)
-              )}
+              {/* Offers List */}
+              <div style={{ display: 'flex', flexDirection: 'column', width: '100%', padding: '0', position: 'relative', margin: '0', flex: 1, alignContent: 'flex-start', alignItems: 'flex-start', gap: '0.25rem', boxSizing: 'border-box' }}>
+                {loading ? (
+                  <p>Loading...</p>
+                ) : offers.length === 0 ? (
+                  <p style={{ color: '#666' }}>No offers found. Adjust your search/filters.</p>
+                ) : (
+                  offers.map(offer => <OfferCard key={offer.id} offer={offer} />)
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* FOOTER */}
-      <Footer />
+        {/* FOOTER */}
+        <Footer />
 
-      <style>{`
+        <style>{`
         @keyframes fadeUp {
           from { opacity: 0; transform: translateY(22px); }
           to   { opacity: 1; transform: translateY(0); }
@@ -189,6 +196,7 @@ const Search = () => {
         ::selection { background: rgba(255,140,0,0.22); }
         html { scroll-behavior: smooth; }
       `}</style>
+      </main>
     </div>
   );
 };

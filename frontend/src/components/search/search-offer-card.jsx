@@ -100,7 +100,7 @@ const cardStyle = {
     flexDirection: 'row',
     alignItems: 'center',
     background: '#fff',
-    borderRadius: '12px',
+    borderRadius: '31px',
     padding: '20px',
     boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
     border: '1px solid #eee',

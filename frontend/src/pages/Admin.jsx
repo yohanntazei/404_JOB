@@ -1,9 +1,123 @@
-import React from 'react';
+import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import './admin.css';
+import AdminStats from '../components/admin/admin-stats';
+import OfferTable from '../components/admin/offer-table';
+import UserTable from '../components/admin/user-table';
+import OfferModal from '../components/admin/offer-modal';
+
+// For test purpose
+const INITIAL_OFFERS = [
+    { id: 'off_9281', title: 'Fullstack Developer React/Node', company: 'DataX', location: 'Paris', salary: '45-55k€', source: 'WeLoveDevs', status: 'pending', date: '2026-05-18', desc: 'Nous recherchons un développeur capable de propulser notre architecture front-end et back-end vers de nouveaux sommets...' },
+    { id: 'off_1042', title: 'Data Analyst Junior', company: 'XYZ Corp', location: 'Lyon', salary: '38-42k€', source: 'WeLoveDevs', status: 'approved', date: '2026-05-17', desc: 'Au sein de l\'équipe Data, vous analyserez les métriques clés de performance de notre produit grand public.' },
+    { id: 'off_3391', title: 'DevOps Architect', company: 'CloudScale', location: 'Remote', salary: '65-75k€', source: 'WeLoveDevs', status: 'rejected', date: '2026-05-15', desc: 'Gestion d\'infrastructures Kubernetes complexes à haute disponibilité. Expérience AWS exigée.' },
+];
+
+const INITIAL_USERS = [
+    { id: 'usr_001', name: 'Yohann F', email: 'yohann.f@epitech.eu', role: 'ADMIN', lastLogin: '2026-05-19 11:24' },
+    { id: 'usr_002', name: 'Lucas Martin', email: 'lucas.martin@epitech.eu', role: 'USER', lastLogin: '2026-05-18 18:42' },
+    { id: 'usr_003', name: 'Emma Watson', email: 'emma.watson@epitech.eu', role: 'USER', lastLogin: '2026-05-19 09:15' },
+    { id: 'usr_004', name: 'Nathan Schneider', email: 'nathan.schneider@epitech.eu', role: 'USER', lastLogin: '2026-05-14 10:02' },
+];
+// For test purpose
+
 
 const Admin = () => {
+    const [activeTab, setActiveTab] = useState('offers');
+    const [offers, setOffers] = useState(INITIAL_OFFERS);
+    const [users, setUsers] = useState(INITIAL_USERS);
+    const [selectedOffer, setSelectedOffer] = useState(null);
+    const [isSyncing, setIsSyncing] = useState(false);
+
+    const handleManualTrigger = async () => {
+        setIsSyncing(true);
+        try {
+
+            await new Promise(resolve => setTimeout(resolve, 1800));
+
+            // For test purpose
+            const newOffer = {
+                id: `off_${Math.floor(Math.random() * 9000) + 1000}`,
+                title: 'AI / Engineering Intern',
+                company: '404 Labs',
+                location: 'Remote',
+                salary: 'Confidentiel',
+                source: 'WeLoveDevs',
+                status: 'pending',
+                date: new Date().toISOString().split('T')[0],
+                desc: 'New offers added.'
+            };
+            setOffers(prev => [newOffer, ...prev]);
+            alert('Sync successful.');
+        } catch (error) {
+            alert('Error during sync.');
+        } finally {
+            setIsSyncing(false);
+        }
+    };
+
+    const handleUpdateOfferStatus = (id, newStatus) => {
+        setOffers(prev => prev.map(o => o.id === id ? { ...o, status: newStatus } : o));
+    };
+
+    const handleToggleUserRole = (id) => {
+        setUsers(prev => prev.map(u => u.id === id ? { ...u, role: u.role === 'ADMIN' ? 'USER' : 'ADMIN' } : u));
+    };
+
     return (
-        <div className="p-10 text-white bg-black min-h-screen">
-            <h1>Admin</h1>
+        <div className="admin-page-root">
+            <Helmet>
+                <title>Admin</title>
+                <meta name="description" content="Admin Panel" />
+            </Helmet>
+            <main className="admin-wrapper" style={{ display: "flex", minHeight: "100vh", paddingTop: "0px" }}>
+                <div style={{ minHeight: '100vh', width: '100%', maxWidth: '100vw', margin: '0 auto', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Syne', sans-serif", overflowX: 'hidden', alignItems: 'center' }}>
+                    <div className="admin-layout-container" style={{ flex: 1 }}>
+
+                        {/* Top */}
+                        <header className="admin-header">
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                                <div>
+                                    <h1 className="admin-title">Admin</h1>
+                                    <p className="admin-subtitle">System Control & Moderation Tools</p>
+                                </div>
+                            </div>
+
+                            <button className="btn-sync-trigger" onClick={handleManualTrigger} disabled={isSyncing}>
+                                {isSyncing ? 'Injesting API...' : 'Refresh offers'}
+                            </button>
+                        </header>
+
+                        {/* STATS */}
+                        <AdminStats offers={offers} users={users} />
+
+                        {/* Sections */}
+                        <nav className="admin-tabs-nav">
+                            <button className={`tab-btn ${activeTab === 'offers' ? 'active' : ''}`} onClick={() => setActiveTab('offers')}>
+                                Offers ({offers.length})
+                            </button>
+                            <button className={`tab-btn ${activeTab === 'users' ? 'active' : ''}`} onClick={() => setActiveTab('users')}>
+                                Users ({users.length})
+                            </button>
+                        </nav>
+
+                        {/* Table */}
+                        <main style={{ marginBottom: '60px' }}>
+                            {activeTab === 'offers' ? (
+                                <OfferTable offers={offers} onUpdateStatus={handleUpdateOfferStatus} onViewOffer={setSelectedOffer} />
+                            ) : (
+                                <UserTable users={users} onToggleRole={handleToggleUserRole} />
+                            )}
+                        </main>
+
+                    </div>
+
+                    {/* Modal */}
+                    <OfferModal offer={selectedOffer} onClose={() => setSelectedOffer(null)} />
+
+
+                </div>
+            </main>
         </div>
     );
 };

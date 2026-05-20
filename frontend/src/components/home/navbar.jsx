@@ -1,15 +1,16 @@
 // components/navbar.jsx
 import { useNavigate, Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../../context/AuthContext";
 import { useState, useRef, useEffect } from "react";
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../../context/ThemeContext';
 
-// Main component
+
 const NavBar = () => {
     const { dark, toggleTheme } = useTheme();
     const { user, logout } = useAuth();
     const navigate = useNavigate();
     const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
     const dropdownRef = useRef(null);
 
     useEffect(() => {
@@ -22,19 +23,18 @@ const NavBar = () => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    // Function to handle account click
+
     const handleAccountClick = () => {
         setDropdownOpen(false);
         navigate('/profile');
     };
 
-    // Function to handle logout
     const handleLogout = () => {
         logout();
         setDropdownOpen(false);
     };
 
-    // Common links (not logged /logged)
+    // Common links 
     const commonLinks = [
         ['You hiring ?', '/Entreprises'],
         ['Blog', '/blog'],
@@ -44,29 +44,29 @@ const NavBar = () => {
 
 
     return (
-        // Main navbar
-        <nav style={{
+        <nav className="navbar" style={{
             position: 'fixed',
             top: 0,
             left: '50%',
             transform: 'translateX(-50%)',
-            zIndex: 100,
+            zIndex: 9999,
             padding: '16px 32px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             background: 'var(--nav-bg)',
-            backdropFilter: 'blur(5px)',
+            backdropFilter: 'blur(8px)',
             border: 'var(--nav-border)',
             transition: 'all 0.4s',
-            borderRadius: '16px',
+            borderRadius: '100px',
             boxShadow: 'var(--nav-box-shadow)',
             marginTop: '12px',
             maxWidth: '1584px',
             width: '95%',
-            height: '76px',
+            height: '54px',
             overflow: 'visible',
-            fontFamily: 'Syne, sans-serif'
+            fontFamily: 'Syne, sans-serif',
+            boxSizing: 'border-box'
         }}>
             {/* Logo */}
             <Link to="/" style={{ textDecoration: 'none' }}>
@@ -76,7 +76,27 @@ const NavBar = () => {
                 </div>
             </Link>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+            {/* Hamburger button */}
+            <button
+                className="navbar-hamburger"
+                onClick={() => setMenuOpen(!menuOpen)}
+                aria-label="Toggle menu"
+                style={{
+                    display: 'none',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: '6px',
+                    color: 'var(--text)',
+                    fontSize: '22px',
+                    lineHeight: 1,
+                }}
+            >
+                {menuOpen ? '✕' : '☰'}
+            </button>
+
+            {/* Desktop links */}
+            <div className="navbar-links" style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
                 {/* Theme */}
                 <button onClick={toggleTheme} style={{
                     background: 'none',
@@ -103,7 +123,7 @@ const NavBar = () => {
                         {/* Log in button */}
                         <Link to="/login" style={{
                             background: '#FF8C00', color: 'var(--text)', padding: '0.5rem 1.3rem',
-                            borderRadius: '0.5rem', textDecoration: 'none',
+                            borderRadius: '100px', textDecoration: 'none',
                             fontFamily: "'Syne', sans-serif", fontWeight: 700, fontSize: '0.875rem',
                         }}>
                             Log in
@@ -150,6 +170,46 @@ const NavBar = () => {
                     </>
                 )}
             </div>
+
+            {/* Mobile menu */}
+            {menuOpen && (
+                <div className="navbar-mobile-menu">
+                    <button onClick={toggleTheme} style={{
+                        background: 'none', border: 'none', cursor: 'pointer',
+                        fontSize: '16px', color: 'var(--text)', padding: '12px 0', textAlign: 'left',
+                    }}>
+                        {dark ? '☀️ Light mode' : '🌙 Dark mode'}
+                    </button>
+                    {commonLinks.map(([label, to]) => (
+                        <Link key={to} to={to}
+                            onClick={() => setMenuOpen(false)}
+                            style={{ color: 'var(--text-subtle)', textDecoration: 'none', fontSize: '15px', fontWeight: '550', padding: '12px 0', borderBottom: '1px solid var(--border)' }}>
+                            {label}
+                        </Link>
+                    ))}
+                    {!user ? (
+                        <Link to="/login" onClick={() => setMenuOpen(false)} style={{
+                            display: 'block', marginTop: '8px',
+                            background: '#FF8C00', color: 'var(--text)', padding: '0.65rem 1.3rem',
+                            borderRadius: '0.5rem', textDecoration: 'none', textAlign: 'center',
+                            fontFamily: "'Syne', sans-serif", fontWeight: 700, fontSize: '0.9rem',
+                        }}>
+                            Log in
+                        </Link>
+                    ) : (
+                        <>
+                            <div onClick={() => { handleAccountClick(); setMenuOpen(false); }}
+                                style={{ padding: '12px 0', cursor: 'pointer', color: 'var(--text)', fontSize: '15px', fontWeight: '550' }}>
+                                Account
+                            </div>
+                            <div onClick={() => { handleLogout(); setMenuOpen(false); }}
+                                style={{ padding: '12px 0', cursor: 'pointer', color: '#ff0000', fontSize: '15px', fontWeight: '550' }}>
+                                Log out
+                            </div>
+                        </>
+                    )}
+                </div>
+            )}
         </nav>
     );
 };
