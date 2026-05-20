@@ -11,6 +11,8 @@ The repository is organized as a multi-service application with a React frontend
 ## Stack
 
 - `frontend`: React, Vite
+- `frontend routing`: React Router
+- `frontend metadata`: React Helmet Async
 - `backend`: Node.js, Express
 - `database`: PostgreSQL
 - `containerization`: Docker, Docker Compose
@@ -56,7 +58,15 @@ Default ports:
 
 ### Frontend
 
-The frontend is served through Vite inside the `frontend` container.
+The frontend is a React and Vite application served inside the `frontend` container.
+Current frontend capabilities include:
+
+- client-side routing with React Router
+- lazy-loaded pages for faster initial rendering
+- shared theme and authentication contexts
+- home, search, dashboard, offer detail, admin, company, blog, login, register, and profile views
+- reusable components organized by feature area
+- page metadata support through React Helmet Async
 
 ### Backend
 
@@ -116,6 +126,7 @@ Current technical documentation:
 The repository already includes:
 
 - a multi-service Docker setup
+- a structured React frontend with routing, shared contexts, and feature pages
 - a backend authentication flow with JWT access and refresh tokens
 - role-based access control
 - WeLoveDevs ingestion support
