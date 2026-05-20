@@ -109,6 +109,7 @@ The pipeline currently checks:
 - Docker Compose configuration
 
 The subject requires `self-hosted` GitHub Actions runners, so the workflow is configured accordingly.
+All CI jobs are expected to pass before merging changes into `main`.
 
 ## Documentation
 

@@ -6,6 +6,7 @@ The project requires an automated CI pipeline that checks repository quality on 
 The CI pipeline is meant to catch broken structure, missing dependencies, invalid Docker configuration, and failing quality checks before changes are merged.
 
 This also supports the final presentation by providing visible engineering evidence in the repository.
+At the current project stage, all CI jobs are expected to pass before merging changes.
 
 ## How
 
@@ -51,10 +52,10 @@ All jobs use `runs-on: self-hosted` to match the updated project requirement.
 The current workflow is intentionally progressive:
 
 - infrastructure and repository checks run early
-- frontend and backend checks fail when application code is invalid
+- frontend and backend checks validate install, lint/build, and test behavior
 - Docker Compose validation confirms that the full stack definition stays coherent
 
-This makes the CI usable early in the project while still evolving toward the final required level.
+This makes the CI a practical quality gate for the repository.
 
 ## Trade-off
 
@@ -73,7 +74,7 @@ Limits:
 - Docker Compose availability depends on the self-hosted runner setup
 - no caching strategy is configured yet
 - no deployment stage is configured
-- some checks still depend on unfinished frontend and backend work
+- the workflow validates the stack definition but does not deploy the application
 
 ## Rejected Alternative
 
