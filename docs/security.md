@@ -12,7 +12,7 @@ The current implementation addresses the project security requirements through b
 - leaked secrets or hardcoded credentials
 - password disclosure
 - stolen or misused tokens
-- unauthorized access to admin routes
+- unauthorized access to admin or company routes
 - brute-force attacks against authentication endpoints
 - SQL injection through user-controlled inputs
 - invalid request payloads reaching business logic
@@ -46,7 +46,7 @@ Authentication is implemented in the backend and exposed through the auth routes
 Current flow:
 
 - users register or log in with email and password
-- passwords are hashed with `bcrypt`
+- passwords are hashed with `bcryptjs`
 - the backend issues JWT access and refresh tokens
 - refresh tokens are hashed before being stored in the database
 - logout clears the stored refresh token hash
@@ -64,6 +64,9 @@ Current controls:
 - `requireRole` enforces role-based access control
 - admin-only actions are protected server-side
 - WeLoveDevs ingestion is restricted to admin users
+- admin statistics are restricted to admin users
+- company offer management routes are restricted to company and admin users
+- offer recommendations require an authenticated user
 
 The current role model includes:
 
@@ -93,6 +96,7 @@ Examples include:
 - role lookup
 - offer search and filtering
 - offer upsert from normalized external data
+- company-owned offer creation, update, and deletion
 
 This reduces SQL injection risk by preventing user input from being directly concatenated into executable SQL.
 
@@ -108,6 +112,7 @@ Current validation covers:
 - numeric offer query parameters
 - maximum offer pagination limit
 - UUID route parameters
+- protected offer and company route parameters
 
 This keeps invalid input away from business logic and database queries.
 
@@ -132,12 +137,15 @@ Security measures currently implemented:
 
 - environment-based configuration
 - `.env` ignored by Git
-- password hashing with `bcrypt`
+- password hashing with `bcryptjs`
 - hashed refresh token storage
 - JWT access and refresh tokens with expiration settings
 - token type verification
 - server-side role checks
 - admin-only ingestion route
+- admin-only statistics route
+- company and admin offer management routes
+- authenticated offer recommendation route
 - global and auth-specific rate limiting
 - request size limit through Express JSON configuration
 - Helmet security headers
@@ -179,5 +187,5 @@ Limits:
 - validation middleware: `backend/src/middlewares/validation.middleware.js`
 - error middleware: `backend/src/middlewares/error.middleware.js`
 - SQL models: `backend/src/models/User.model.js`, `backend/src/models/Offer.model.js`
-- protected ingestion route: `backend/src/routes/ingest.routes.js`
-- role and auth tests: `backend/tests/auth.test.js`, `backend/tests/roles.test.js`, `backend/tests/ingest.test.js`
+- protected routes: `backend/src/routes/ingest.routes.js`, `backend/src/routes/stats.routes.js`, `backend/src/routes/company.routes.js`, `backend/src/routes/offers.routes.js`
+- role, auth, ingestion, and stats tests: `backend/tests/auth.test.js`, `backend/tests/roles.test.js`, `backend/tests/ingest.test.js`, `backend/tests/stats-route.test.js`
