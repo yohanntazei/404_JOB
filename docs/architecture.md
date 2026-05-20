@@ -26,18 +26,21 @@ The platform is orchestrated locally with Docker Compose through `docker-compose
 - runs the React and Vite application
 - exposes port `3000`
 - depends on the backend service
+- uses React Router for client-side navigation
+- uses shared theme and authentication providers
+- lazy-loads page-level views
 
 `backend`
 
 - runs the Node.js and Express API
 - exposes port `3001`
-- provides authentication, protected routes, offer APIs, and ingestion entrypoints
+- provides authentication, protected routes, offer APIs, admin statistics, company offer management, recommendations, and ingestion entrypoints
 - communicates with PostgreSQL through `DB_HOST=database`
 
 `database`
 
 - runs PostgreSQL
-- stores persistent data for users, roles, and offers
+- stores persistent data for users, roles, offers, enriched offer attributes, and offer ownership
 - uses a dedicated Docker volume so data survives container restarts
 
 ### Runtime choices
@@ -61,6 +64,7 @@ Even at the architecture level, some choices were made to support security and m
 - authentication is handled in the backend layer, not in the frontend
 - role-based authorization is enforced server-side
 - refresh tokens are stored as hashes in the database rather than as plain values
+- admin and company capabilities are separated through backend role checks
 
 ### Local run experience
 
@@ -103,4 +107,5 @@ That option would have reduced the initial setup effort, but it would also have 
 - CI workflow: `.github/workflows/ci.yml`
 - backend entrypoint and middleware stack: `backend/src/app.js`
 - authentication and token flow: `backend/src/controllers/auth.controller.js`, `backend/src/services/token.service.js`
-- database initialization: `database/migrations/001_init.sql`
+- frontend routing and providers: `frontend/src/App.jsx`
+- database initialization and evolution: `database/migrations/001_init.sql`, `database/migrations/002_add_offer_rich_fields.sql`, `database/migrations/003_add_offer_created_by.sql`
