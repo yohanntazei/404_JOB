@@ -314,6 +314,124 @@ const upsertManyFromNormalized = async (offers) => {
   };
 };
 
+const createByCompany = async (offer, userId) => {
+  const result = await db.query(
+    `
+      INSERT INTO offers (
+        title, company, location, contract_type,
+        salary_min, salary_max, description,
+        skills, remote, required_experience,
+        source, created_by
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'company', $11)
+      RETURNING
+        id, external_id, title, company, location, contract_type,
+        salary_min, salary_max, source, url, description,
+        skills, remote, required_experience, created_at, updated_at
+    `,
+    [
+      offer.title,
+      offer.company,
+      offer.location || null,
+      offer.contractType || null,
+      offer.salaryMin || null,
+      offer.salaryMax || null,
+      offer.description || "",
+      offer.skills ?? [],
+      offer.remote || null,
+      toSafeInt(offer.requiredExperience),
+      userId,
+    ]
+  );
+
+  return mapOffer(result.rows[0]);
+};
+
+const updateByCompany = async (id, offer, userId) => {
+  const existing = await db.query(
+    `SELECT created_by FROM offers WHERE id = $1`,
+    [id]
+  );
+
+  if (!existing.rows[0]) return null;
+  if (existing.rows[0].created_by !== userId) {
+    const err = new Error("Forbidden.");
+    err.statusCode = 403;
+    throw err;
+  }
+
+  const result = await db.query(
+    `
+      UPDATE offers SET
+        title = COALESCE($1, title),
+        company = COALESCE($2, company),
+        location = COALESCE($3, location),
+        contract_type = COALESCE($4, contract_type),
+        salary_min = COALESCE($5, salary_min),
+        salary_max = COALESCE($6, salary_max),
+        description = COALESCE($7, description),
+        skills = COALESCE($8, skills),
+        remote = COALESCE($9, remote),
+        required_experience = COALESCE($10, required_experience),
+        updated_at = NOW()
+      WHERE id = $11
+      RETURNING
+        id, external_id, title, company, location, contract_type,
+        salary_min, salary_max, source, url, description,
+        skills, remote, required_experience, created_at, updated_at
+    `,
+    [
+      offer.title || null,
+      offer.company || null,
+      offer.location || null,
+      offer.contractType || null,
+      offer.salaryMin || null,
+      offer.salaryMax || null,
+      offer.description || null,
+      offer.skills || null,
+      offer.remote || null,
+      toSafeInt(offer.requiredExperience),
+      id,
+    ]
+  );
+
+  return mapOffer(result.rows[0]);
+};
+
+const deleteByCompany = async (id, userId) => {
+  const existing = await db.query(
+    `SELECT created_by FROM offers WHERE id = $1`,
+    [id]
+  );
+
+  if (!existing.rows[0]) return false;
+  if (existing.rows[0].created_by !== userId) {
+    const err = new Error("Forbidden.");
+    err.statusCode = 403;
+    throw err;
+  }
+
+  await db.query(`DELETE FROM offers WHERE id = $1`, [id]);
+  return true;
+};
+
+const findByCompanyUser = async (userId) => {
+  const result = await db.query(
+    `
+      SELECT
+        id, external_id, title, company, location, contract_type,
+        salary_min, salary_max, source, url, description,
+        skills, remote, required_experience, created_at, updated_at
+      FROM offers
+      WHERE created_by = $1
+      ORDER BY created_at DESC
+    `,
+    [userId]
+  );
+
+  return result.rows.map(mapOffer);
+};
+
 module.exports = {
   findAll,
   findById,
@@ -321,4 +439,8 @@ module.exports = {
   findAllForRecommendations,
   upsertFromNormalized,
   upsertManyFromNormalized,
+  createByCompany,
+  updateByCompany,
+  deleteByCompany,
+  findByCompanyUser,
 };
