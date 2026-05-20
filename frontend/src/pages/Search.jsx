@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Footer from '../components/home/footer';
 import SearchBar from '../components/search/search-bar';
-import FilterBar from '../components/search/search-filter-bar';
+import FilterModal from '../components/search/search-filter-bar';
 import OfferCard from '../components/search/search-offer-card';
 import DateRangeDropdown from '../components/search/date-range-dropdown';
 import { Helmet } from 'react-helmet-async';
@@ -19,6 +19,7 @@ const Search = () => {
 
   const [lastAppliedFilters, setLastAppliedFilters] = useState({});
   const [lastSearch, setLastSearch] = useState({});
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const applyAllFilters = async (filtersToApply = {}, currentDateRange = dateRange, searchToApply = lastSearch) => {
     setLoading(true);
@@ -103,7 +104,11 @@ const Search = () => {
       </Helmet>
 
       <main style={{ minHeight: '100vh', width: '100%', maxWidth: '100%', margin: '0 auto', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Syne', sans-serif", alignItems: 'center', animation: 'fadeUp 0.5s ease-in-out' }}>
-        <FilterBar onApply={handleApplyFilters} />
+        <FilterModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          onApply={handleApplyFilters}
+        />
 
         {/* Illustration */}
         <div style={{ marginTop: '0', display: 'flex', height: '100%', width: '100%', maxHeight: '100px', boxSizing: 'border-box', overflow: 'hidden', justifyContent: 'center' }}>
@@ -117,22 +122,51 @@ const Search = () => {
 
         {/* Offers section */}
         <div style={{ marginTop: '0', display: 'block', minHeight: '100vh', width: '100%', padding: '0 40px 80px', margin: '0 auto', overflow: 'visible', boxSizing: 'border-box', position: 'relative', borderRadius: '16px 16px 0 0', boxShadow: 'var(--search-offers-sec-boxshadow)', scrollBehavior: 'smooth' }}>
-          <div style={{ display: 'flex', marginLeft: 'auto', marginRight: 'auto', width: '100%', maxWidth: '1400px', padding: '0px 0', boxSizing: 'border-box', position: 'relative', top: '0', minHeight: '100%' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 'auto', marginRight: 'auto', width: '100%', maxWidth: '1200px', padding: '20px 0 0 0', boxSizing: 'border-box', position: 'relative', top: '0', minHeight: '100vh', gap: '20px' }}>
+          <div style={{ display: 'flex', marginLeft: 'auto', marginRight: 'auto', width: '100%', maxWidth: '1400px', padding: '0px 0', boxSizing: 'border-box', position: 'relative', minHeight: '100%' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 'auto', marginRight: 'auto', width: '100%', maxWidth: '1200px', padding: '20px 0 0 0', boxSizing: 'border-box', position: 'relative', minHeight: '100vh', gap: '20px' }}>
 
-              {/* Stats + Sort */}
-              <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', margin: '0', width: '100%', maxWidth: '1200px', padding: '0', position: 'relative', height: '100%', minHeight: '0%', maxHeight: '80px', color: 'var(--text)', boxSizing: 'border-box', alignContent: 'center', alignItems: 'center' }}>
-                <div style={{ display: 'flex', width: '100%', maxWidth: 'fit-content', padding: 0, position: 'relative', height: '100%', minHeight: '0%', maxHeight: '100%', alignContent: 'center', alignItems: 'center', fontSize: '24px', fontWeight: '600', boxSizing: 'border-box' }}>
-                  {offers.length} OFFER(S)
+              <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', width: '100%', maxWidth: '1200px', alignItems: 'center', boxSizing: 'border-box' }}>
+
+                {/* Stats filters date */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                  <div style={{ fontSize: '24px', fontWeight: '600' }}>
+                    {offers.length} OFFER(S)
+                  </div>
+
+                  {/*Filters Button*/}
+                  <button
+                    onClick={() => setIsModalOpen(true)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      backgroundColor: '#FF8C00',
+                      color: '#fff',
+                      border: 'none',
+                      padding: '8px 18px',
+                      borderRadius: '20px',
+                      cursor: 'pointer',
+                      fontWeight: '600',
+                      fontSize: '14px',
+                      boxShadow: '0 4px 12px rgba(255, 140, 0, 0.2)',
+                      transition: 'transform 0.1s'
+                    }}
+                    onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.96)'}
+                    onMouseUp={(e) => e.currentTarget.style.transform = 'none'}
+                  >
+                    <span>Filters</span>
+                    <span style={{ fontSize: '16px' }}>⊶</span>
+                  </button>
                 </div>
-                {/* Date Range Dropdown */}
-                <div style={{ display: 'flex', width: '100%', maxWidth: 'fit-content', padding: 0, position: 'relative', height: 'fit-content', minHeight: '0%', maxHeight: '100%', alignContent: 'center', alignItems: 'center', boxSizing: 'border-box' }}>
+
+                {/* Dropdown Date Range */}
+                <div>
                   <DateRangeDropdown selectedLabel={dateRange.label} onSelect={handleDateRangeSelectAndFilter} />
                 </div>
               </div>
 
               {/* Offers List */}
-              <div style={{ display: 'flex', flexDirection: 'column', width: '100%', padding: '0', position: 'relative', margin: '0', flex: 1, alignContent: 'flex-start', alignItems: 'flex-start', gap: '0.25rem', boxSizing: 'border-box' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', width: '100%', gap: '0.25rem' }}>
                 {loading ? (
                   <p>Loading...</p>
                 ) : error ? (
@@ -143,6 +177,7 @@ const Search = () => {
                   offers.map(offer => <OfferCard key={offer.id} offer={offer} />)
                 )}
               </div>
+
             </div>
           </div>
         </div>

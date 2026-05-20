@@ -15,6 +15,7 @@ const OfferDetail = lazy(() => import('./pages/OfferDetail'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Entreprises = lazy(() => import('./pages/Entreprises'));
 const Blog = lazy(() => import('./pages/Blog'));
+const NotFound404 = lazy(() => import('./pages/NotFound'));
 
 function AppContent() {
   const location = useLocation();
@@ -44,6 +45,7 @@ function AppContent() {
           <Route path="/Entreprises" element={<Entreprises />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/profile" element={<Home />} />
+          <Route path="/404" element={<NotFound404 />} />
         </Routes>
       </Suspense>
       <ProfileModal isOpen={isModalOpen} onClose={closeModal} />
