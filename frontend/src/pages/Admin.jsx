@@ -45,13 +45,19 @@ const Admin = () => {
 
     const refreshAdminData = async () => {
         setError(null);
-        const [offersResult, statsResult] = await Promise.all([
+        const [offersResult, statsResult, usersResult] = await Promise.all([
             offersApi.list({ limit: 100 }),
             adminApi.stats(),
+            adminApi.listUsers(),
         ]);
 
         setOffers((offersResult.data || []).map(mapAdminOffer));
         setStats(statsResult.data || statsResult);
+        setUsers((usersResult.data || []).map(u => ({
+            ...u,
+            name: u.email.split('@')[0],
+            lastLogin: u.createdAt ? u.createdAt.slice(0, 16).replace('T', ' ') : '—',
+        })));
     };
 
     useEffect(() => {
@@ -77,8 +83,16 @@ const Admin = () => {
         setOffers(prev => prev.map(o => o.id === id ? { ...o, status: newStatus } : o));
     };
 
-    const handleToggleUserRole = (id) => {
-        setUsers(prev => prev.map(u => u.id === id ? { ...u, role: u.role === 'ADMIN' ? 'USER' : 'ADMIN' } : u));
+    const handleToggleUserRole = async (id) => {
+        const user = users.find(u => u.id === id);
+        if (!user) return;
+        const newRole = user.role === 'admin' ? 'user' : 'admin';
+        try {
+            await adminApi.updateUserRole(id, newRole);
+            await refreshAdminData();
+        } catch (err) {
+            setError(err.message);
+        }
     };
 
     return (
