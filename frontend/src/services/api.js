@@ -116,6 +116,9 @@ export const offersApi = {
 export const adminApi = {
   stats: () => request("/api/stats"),
   ingestWeLoveDevs: () => request("/api/ingest/welovedevs", { method: "POST" }),
+  listUsers: () => request("/api/admin/users"),
+  updateUserRole: (id, role) =>
+    request(`/api/admin/users/${id}/role`, { method: "PATCH", body: { role } }),
 };
 
 export const companyApi = {
