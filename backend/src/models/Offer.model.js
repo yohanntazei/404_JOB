@@ -85,6 +85,9 @@ const findAll = async ({ page = 1, limit = 20, filters = {} } = {}) => {
           source,
           url,
           description,
+          skills,
+          remote,
+          required_experience,
           created_at,
           updated_at
         FROM offers
@@ -133,6 +136,9 @@ const findById = async (id) => {
         source,
         url,
         description,
+        skills,
+        remote,
+        required_experience,
         created_at,
         updated_at
       FROM offers

@@ -1,103 +1,55 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import Footer from '../components/home/footer';
 import SearchBar from '../components/search/search-bar';
 import FilterBar from '../components/search/search-filter-bar';
 import OfferCard from '../components/search/search-offer-card';
 import DateRangeDropdown from '../components/search/date-range-dropdown';
 import { Helmet } from 'react-helmet-async';
+import { normalizeOffer, offersApi } from '../services/api';
 import './search.css';
-
-// For test purpose
-const ALL_OFFERS = [
-  {
-    id: 1,
-    title: 'Fullstack Developer React/Node',
-    company: 'DataX',
-    publishedAt: '2026-05-08',
-    description: 'Incididunt non ex ex amet aute id et eu. Elit excepteur quis dolor. Nostrud aute enim Lorem Lorem duis duis voluptate amet sunt anim dolore duis aliqua veniam cillum. Id labore consectetur ad ipsum labore dolore Lorem ea enim sint consectetur elit. Enim amet fugiat irure excepteur amet esse. Sunt veniam fugiat et dolor amet officia deserunt cillum esse ut eu anim aliquip quis. Reprehenderit proident mollit laborum qui magna consectetur anim aute voluptate duis excepteur.',
-    salary: '45-55k€',
-    skills: ['React', 'Node.js', 'PostgreSQL'],
-    location: 'Paris',
-    contractType: 'Permanent contract',
-    remoteType: 'Hybrid Teleworking',
-    companyType: 'Startup',
-    experience: 2,
-  },
-  {
-    id: 2,
-    title: 'Data Analyst Junior',
-    company: 'XYZ',
-    publishedAt: '2026-05-07',
-    description: 'Incididunt non ex ex amet aute id et eu. Elit excepteur quis dolor. Nostrud aute enim Lorem Lorem duis duis voluptate amet sunt anim dolore duis aliqua veniam cillum. Id labore consectetur ad ipsum labore dolore Lorem ea enim sint consectetur elit. Enim amet fugiat irure excepteur amet esse. Sunt veniam fugiat et dolor amet officia deserunt cillum esse ut eu anim aliquip quis. Reprehenderit proident mollit laborum qui magna consectetur anim aute voluptate duis excepteur.',
-    salary: '38-42k€',
-    skills: ['SQL', 'Python', 'Power BI'],
-    location: 'Lyon',
-    contractType: 'Fixed term',
-    remoteType: '100% Teleworking',
-    companyType: 'Service Company',
-    experience: 0,
-  },
-  {
-    id: 3,
-    title: 'Data Analyst Junior',
-    company: '222',
-    publishedAt: '2026-05-07',
-    description: 'Incididunt non ex ex amet aute id et eu. Elit excepteur quis dolor. Nostrud aute enim Lorem Lorem duis duis voluptate amet sunt anim dolore duis aliqua veniam cillum. Id labore consectetur ad ipsum labore dolore Lorem ea enim sint consectetur elit. Enim amet fugiat irure excepteur amet esse. Sunt veniam fugiat et dolor amet officia deserunt cillum esse ut eu anim aliquip quis. Reprehenderit proident mollit laborum qui magna consectetur anim aute voluptate duis excepteur.',
-    salary: '55-78k€',
-    skills: ['SQL', 'Python', 'Power BI'],
-    location: 'Lyon',
-    contractType: 'Fixed term',
-    remoteType: '100% Teleworking',
-    companyType: 'Service Company',
-    experience: 5,
-  },
-];
-// For test purpose end
 
 const Search = () => {
   const [dateRange, setDateRange] = useState({
     label: 'ALL TIME',
     range: { start: '2000-01-01', end: new Date().toISOString().slice(0, 10) }
   });
-  const [offers, setOffers] = useState(ALL_OFFERS);
+  const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const [lastAppliedFilters, setLastAppliedFilters] = useState({});
+  const [lastSearch, setLastSearch] = useState({});
 
-  const applyAllFilters = (filtersToApply, currentDateRange) => {
+  const applyAllFilters = async (filtersToApply = {}, currentDateRange = dateRange, searchToApply = lastSearch) => {
     setLoading(true);
-    setTimeout(() => {
-      let filtered = [...ALL_OFFERS];
+    setError(null);
 
-      // Filters
-      // Contract type
-      if (filtersToApply.contractTypes?.length > 0) {
-        filtered = filtered.filter(o => filtersToApply.contractTypes.includes(o.contractType));
-      }
-      // Remote type
+    try {
+      const result = await offersApi.list({
+        limit: 100,
+        search: searchToApply.query,
+        location: searchToApply.location,
+        contractType: filtersToApply.contractTypes?.[0],
+        salaryMin: filtersToApply.salaryMin ? Number(filtersToApply.salaryMin) * 1000 : undefined,
+      });
+
+      let filtered = (result.data || []).map(normalizeOffer);
+
       if (filtersToApply.remoteTypes?.length > 0) {
         filtered = filtered.filter(o => filtersToApply.remoteTypes.includes(o.remoteType));
       }
-      // Salary
-      if (filtersToApply.salaryMin && Number(filtersToApply.salaryMin) > 0) {
-        filtered = filtered.filter(o => {
-          const n = parseInt(o.salary, 10);
-          return !isNaN(n) && n >= Number(filtersToApply.salaryMin);
-        });
-      }
-      // Experience
+
       const minExp = filtersToApply.experienceMin !== undefined ? Number(filtersToApply.experienceMin) : 0;
       const maxExp = filtersToApply.experienceMax !== undefined ? Number(filtersToApply.experienceMax) : 20;
       filtered = filtered.filter(o => {
         const exp = o.experience ?? 0;
         return exp >= minExp && exp <= maxExp;
       });
-      // Company type
+
       if (filtersToApply.companyTypes?.length > 0) {
         filtered = filtered.filter(o => filtersToApply.companyTypes.includes(o.companyType));
       }
 
-      // Date
       if (currentDateRange.range) {
         const start = new Date(currentDateRange.range.start);
         const end = new Date(currentDateRange.range.end);
@@ -108,8 +60,12 @@ const Search = () => {
       }
 
       setOffers(filtered);
+    } catch (error) {
+      setError(error.message);
+      setOffers([]);
+    } finally {
       setLoading(false);
-    }, 300);
+    }
   };
 
   const handleApplyFilters = (appliedFilters) => {
@@ -119,7 +75,12 @@ const Search = () => {
 
   const handleDateRangeSelectAndFilter = (selected) => {
     setDateRange(selected);
-    applyAllFilters(lastAppliedFilters, selected);
+    applyAllFilters(lastAppliedFilters, selected, lastSearch);
+  };
+
+  const handleSearch = (search) => {
+    setLastSearch(search);
+    applyAllFilters(lastAppliedFilters, dateRange, search);
   };
 
 
@@ -127,6 +88,10 @@ const Search = () => {
     const onScroll = () => { };
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    applyAllFilters({}, dateRange, {});
   }, []);
 
 
@@ -147,7 +112,7 @@ const Search = () => {
 
         {/* Search Bar */}
         <div style={{ display: 'flex', marginLeft: 'auto', marginRight: 'auto', width: '80%', maxWidth: '1200px', padding: '20px 0', boxSizing: 'border-box', position: 'sticky', top: '80px', zIndex: 999 }}>
-          <SearchBar />
+          <SearchBar onSearch={handleSearch} isLoading={loading} />
         </div>
 
         {/* Offers section */}
@@ -170,6 +135,8 @@ const Search = () => {
               <div style={{ display: 'flex', flexDirection: 'column', width: '100%', padding: '0', position: 'relative', margin: '0', flex: 1, alignContent: 'flex-start', alignItems: 'flex-start', gap: '0.25rem', boxSizing: 'border-box' }}>
                 {loading ? (
                   <p>Loading...</p>
+                ) : error ? (
+                  <p style={{ color: '#EF4444' }}>{error}</p>
                 ) : offers.length === 0 ? (
                   <p style={{ color: '#666' }}>No offers found. Adjust your search/filters.</p>
                 ) : (

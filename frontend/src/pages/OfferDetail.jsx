@@ -2,58 +2,14 @@ import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Footer from '../components/home/footer';
 import OfferDetailView from '../components/search/offer-detail-view';
+import OfferCard from '../components/search/search-offer-card';
 import { Helmet } from 'react-helmet-async';
-
-// For test purpose
-const ALL_OFFERS = [
-  {
-    id: 1,
-    title: 'Fullstack Developer React/Node',
-    company: 'DataX',
-    publishedAt: '2026-05-08',
-    description: 'Incididunt non ex ex amet aute id et eu. Elit excepteur quis dolor. Nostrud aute enim Lorem Lorem duis duis voluptate amet sunt anim dolore duis aliqua veniam cillum. Id labore consectetur ad ipsum labore dolore Lorem ea enim sint consectetur elit. Enim amet fugiat irure excepteur amet esse. Sunt veniam fugiat et dolor amet officia deserunt cillum esse ut eu anim aliquip quis. Reprehenderit proident mollit laborum qui magna consectetur anim aute voluptate duis excepteur.',
-    salary: '45-55k€',
-    skills: ['React', 'Node.js', 'PostgreSQL'],
-    location: 'Paris',
-    contractType: 'Permanent contract',
-    remoteType: 'Hybrid Teleworking',
-    companyType: 'Startup',
-    experience: 2,
-  },
-  {
-    id: 2,
-    title: 'Data Analyst Junior',
-    company: 'XYZ',
-    publishedAt: '2026-05-07',
-    description: 'Incididunt non ex ex amet aute id et eu. Elit excepteur quis dolor. Nostrud aute enim Lorem Lorem duis duis voluptate amet sunt anim dolore duis aliqua veniam cillum. Id labore consectetur ad ipsum labore dolore Lorem ea enim sint consectetur elit. Enim amet fugiat irure excepteur amet esse. Sunt veniam fugiat et dolor amet officia deserunt cillum esse ut eu anim aliquip quis. Reprehenderit proident mollit laborum qui magna consectetur anim aute voluptate duis excepteur.',
-    salary: '38-42k€',
-    skills: ['SQL', 'Python', 'Power BI'],
-    location: 'Lyon',
-    contractType: 'Fixed term',
-    remoteType: '100% Teleworking',
-    companyType: 'Service Company',
-    experience: 0,
-  },
-  {
-    id: 3,
-    title: 'Data Analyst Junior',
-    company: '222',
-    publishedAt: '2026-05-07',
-    description: 'Incididunt non ex ex amet aute id et eu. Elit excepteur quis dolor. Nostrud aute enim Lorem Lorem duis duis voluptate amet sunt anim dolore duis aliqua veniam cillum. Id labore consectetur ad ipsum labore dolore Lorem ea enim sint consectetur elit. Enim amet fugiat irure excepteur amet esse. Sunt veniam fugiat et dolor amet officia deserunt cillum esse ut eu anim aliquip quis. Reprehenderit proident mollit laborum qui magna consectetur anim aute voluptate duis excepteur.',
-    salary: '38-42k€',
-    skills: ['SQL', 'Python', 'Power BI'],
-    location: 'Lyon',
-    contractType: 'Fixed term',
-    remoteType: '100% Teleworking',
-    companyType: 'Service Company',
-    experience: 0,
-  },
-];
-// For test purpose end
+import { getAccessToken, normalizeOffer, offersApi } from '../services/api';
 
 const OfferDetail = () => {
   const { id } = useParams();
   const [offer, setOffer] = useState(null);
+  const [recommendations, setRecommendations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -62,22 +18,35 @@ const OfferDetail = () => {
     let cancelled = false;
     const fetchOffer = async () => {
       setLoading(true);
+      setError(null);
+      setRecommendations([]);
 
-      const timer = setTimeout(() => {
-        const found = ALL_OFFERS.find(o => o.id === parseInt(id));
-        if (!cancelled) {
-          if (found) {
-            setOffer(found);
-            setError(null);
-          } else {
-            setError('Offer not found.');
-            setOffer(null);
+      try {
+        const result = await offersApi.detail(id);
+        if (cancelled) return;
+
+        setOffer(normalizeOffer(result.data));
+
+        if (getAccessToken()) {
+          try {
+            const recommendationResult = await offersApi.recommendations(id);
+            if (!cancelled) {
+              setRecommendations((recommendationResult.data || []).map(normalizeOffer));
+            }
+          } catch {
+            if (!cancelled) setRecommendations([]);
           }
-          setLoading(false);
         }
-      }, 300);
-      return () => clearTimeout(timer);
+      } catch (error) {
+        if (!cancelled) {
+          setError(error.message || 'Offer not found.');
+          setOffer(null);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     };
+
     fetchOffer();
     return () => { cancelled = true; };
 
@@ -120,6 +89,16 @@ const OfferDetail = () => {
               </Link>
               {/* Offer details */}
               <OfferDetailView offer={offer} />
+              {recommendations.length > 0 && (
+                <section style={{ marginTop: '32px', marginBottom: '48px' }}>
+                  <h2 style={{ color: 'var(--text)', marginBottom: '16px' }}>Similar offers</h2>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {recommendations.map(recommendation => (
+                      <OfferCard key={recommendation.id} offer={recommendation} />
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
           </div>
 

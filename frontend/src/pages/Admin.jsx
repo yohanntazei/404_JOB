@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import './admin.css';
 import AdminStats from '../components/admin/admin-stats';
 import OfferTable from '../components/admin/offer-table';
 import UserTable from '../components/admin/user-table';
 import OfferModal from '../components/admin/offer-modal';
+import { adminApi, normalizeOffer, offersApi } from '../services/api';
 
 // For test purpose
 const INITIAL_OFFERS = [
@@ -26,31 +27,47 @@ const Admin = () => {
     const [activeTab, setActiveTab] = useState('offers');
     const [offers, setOffers] = useState(INITIAL_OFFERS);
     const [users, setUsers] = useState(INITIAL_USERS);
+    const [stats, setStats] = useState(null);
+    const [error, setError] = useState(null);
     const [selectedOffer, setSelectedOffer] = useState(null);
     const [isSyncing, setIsSyncing] = useState(false);
+
+    const mapAdminOffer = (offer) => {
+        const normalized = normalizeOffer(offer);
+
+        return {
+            ...normalized,
+            status: 'approved',
+            date: normalized.publishedAt,
+            desc: normalized.description,
+        };
+    };
+
+    const refreshAdminData = async () => {
+        setError(null);
+        const [offersResult, statsResult] = await Promise.all([
+            offersApi.list({ limit: 100 }),
+            adminApi.stats(),
+        ]);
+
+        setOffers((offersResult.data || []).map(mapAdminOffer));
+        setStats(statsResult.data || statsResult);
+    };
+
+    useEffect(() => {
+        refreshAdminData().catch((error) => {
+            setError(error.message);
+        });
+    }, []);
 
     const handleManualTrigger = async () => {
         setIsSyncing(true);
         try {
-
-            await new Promise(resolve => setTimeout(resolve, 1800));
-
-            // For test purpose
-            const newOffer = {
-                id: `off_${Math.floor(Math.random() * 9000) + 1000}`,
-                title: 'AI / Engineering Intern',
-                company: '404 Labs',
-                location: 'Remote',
-                salary: 'Confidentiel',
-                source: 'WeLoveDevs',
-                status: 'pending',
-                date: new Date().toISOString().split('T')[0],
-                desc: 'New offers added.'
-            };
-            setOffers(prev => [newOffer, ...prev]);
+            await adminApi.ingestWeLoveDevs();
+            await refreshAdminData();
             alert('Sync successful.');
         } catch (error) {
-            alert('Error during sync.');
+            alert(error.message || 'Error during sync.');
         } finally {
             setIsSyncing(false);
         }
@@ -89,7 +106,13 @@ const Admin = () => {
                         </header>
 
                         {/* STATS */}
-                        <AdminStats offers={offers} users={users} />
+                        {error && (
+                            <p style={{ color: '#EF4444', marginBottom: '20px' }}>
+                                {error}
+                            </p>
+                        )}
+
+                        <AdminStats offers={offers} users={users} stats={stats} />
 
                         {/* Sections */}
                         <nav className="admin-tabs-nav">
