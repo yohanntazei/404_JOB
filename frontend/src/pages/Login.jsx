@@ -1,17 +1,22 @@
 import { useEffect, useState, lazy, Suspense } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 const Footer = lazy(() => import('../components/home/footer'));
 import { Helmet } from 'react-helmet-async';
+import { useAuth } from '../context/AuthContext';
+import { authApi } from '../services/api';
 
 
 
 const Login = () => {
+    const navigate = useNavigate();
+    const { login } = useAuth();
     const [isHovered, setIsHovered] = useState(false);
     const [isHovered2, setIsHovered2] = useState(false);
     const [isHovered3, setIsHovered3] = useState(false);
     const [isHovered4, setIsHovered4] = useState(false);
     const [isHovered5, setIsHovered5] = useState(false);
     const [scrolled, setScrolled] = useState(false);
+    const [status, setStatus] = useState({ loading: false, error: null });
 
 
     useEffect(() => {
@@ -22,6 +27,27 @@ const Login = () => {
 
 
     }, []);
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+
+        setStatus({ loading: true, error: null });
+        try {
+            const authData = await authApi.login({
+                email: formData.get('email'),
+                password: formData.get('password'),
+            });
+
+            login(authData);
+            navigate(authData.user?.role === 'admin' ? '/admin' : '/search');
+        } catch (error) {
+            setStatus({ loading: false, error: error.message });
+            return;
+        }
+
+        setStatus({ loading: false, error: null });
+    };
 
     return (
         <div>
@@ -94,7 +120,7 @@ const Login = () => {
                             </div>
 
                             {/* Login Inputs */}
-                            <form id="LoginForm" action="submit" method="post" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', marginTop: '0px', boxSizing: 'border-box' }}>
+                            <form id="LoginForm" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', marginTop: '0px', boxSizing: 'border-box' }}>
 
                                 <div style={{ position: 'relative', display: 'block', boxSizing: 'border-box' }}>
                                     {/* Email Input */}
@@ -114,12 +140,17 @@ const Login = () => {
                                         onMouseLeave={() => setIsHovered(false)}
                                         style={{ zIndex: 2, position: 'relative', width: '100%', boxSizing: 'border-box', color: 'var(--text)', }}>
 
-                                        <input id="LoginButton" aria-label="Login" type="submit" value="Login" style={{ WebkitAppearance: 'button', position: 'relative', zIndex: 2, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '42px', padding: '8px 12px', fontSize: '14px', fontStyle: 'normal', fontWeight: '500', lineHeight: '20px', color: 'var(--btn-text)', borderRadius: '8px', background: 'var(--btn-bg)', border: '1px solid var(--login-input-muted)', opacity: .9, transition: 'color .3s ease-in-out, backgroundColor .3s ease-in-out, transform .1s ease in out', margin: 0, cursor: 'pointer' }} />
+                                        <input id="LoginButton" aria-label="Login" type="submit" value={status.loading ? 'Login...' : 'Login'} disabled={status.loading} style={{ WebkitAppearance: 'button', position: 'relative', zIndex: 2, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '42px', padding: '8px 12px', fontSize: '14px', fontStyle: 'normal', fontWeight: '500', lineHeight: '20px', color: 'var(--btn-text)', borderRadius: '8px', background: 'var(--btn-bg)', border: '1px solid var(--login-input-muted)', opacity: status.loading ? .65 : .9, transition: 'color .3s ease-in-out, backgroundColor .3s ease-in-out, transform .1s ease in out', margin: 0, cursor: status.loading ? 'not-allowed' : 'pointer' }} />
                                         <span style={{ position: 'relative', right: 0, left: 0, zIndex: 0, width: '100%', height: '75%', background: 'conic-gradient(from 136.95deg at 50% 50%, #EF8354 -55.68deg, #EF8354 113.23deg, #EF8354 195deg, #82FF9E 304.32deg, #EF8354 473.23deg)', filter: 'blur(32px)', borderRadius: '6px', opacity: isHovered ? 0.6 : 0, transition: 'opacity .3s ease-in-out', transform: 'translateZ(0)', willChange: 'opacity', }}></span>
 
                                     </div>
 
                                 </div>
+                                {status.error && (
+                                    <p style={{ color: '#EF4444', fontSize: '13px', lineHeight: '18px', textAlign: 'center' }}>
+                                        {status.error}
+                                    </p>
+                                )}
 
                                 {/* Forgot Password */}
                                 <Link

@@ -1,20 +1,30 @@
 import { createContext, useState, useContext } from "react";
+import { clearAuth, getStoredAuth, storeAuth } from "../services/api";
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState({
-        // test user
-        id: 1,
-        name: "test user",
-        email: "test@example.com"
-    });
+    const [auth, setAuth] = useState(() => getStoredAuth());
 
-    const login = (userData) => setUser(userData);
-    const logout = () => setUser(null);
+    const login = (authData) => {
+        storeAuth(authData);
+        setAuth(authData);
+    };
+
+    const logout = () => {
+        clearAuth();
+        setAuth({ user: null, accessToken: null, refreshToken: null });
+    };
 
     return (
-        <AuthContext.Provider value={{ user, login, logout }}>
+        <AuthContext.Provider
+            value={{
+                ...auth,
+                isAuthenticated: Boolean(auth.user && auth.accessToken),
+                login,
+                logout,
+            }}
+        >
             {children}
         </AuthContext.Provider>
     );
