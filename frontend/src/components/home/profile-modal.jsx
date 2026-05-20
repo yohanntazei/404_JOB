@@ -46,7 +46,7 @@ const ProfileModal = ({ isOpen, onClose }) => {
                         <h2 style={{ color: '#fff', marginBottom: '24px' }}>
                             Profile
                         </h2>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                        <div className="resp-profile-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
 
                             {/* Profile */}
                             <div>
@@ -59,14 +59,6 @@ const ProfileModal = ({ isOpen, onClose }) => {
 
                         <label style={styles.label}>Date of birth</label>
                         <input type="date" style={styles.input} />
-                        <label style={styles.label}>Activity</label>
-
-                        <select style={styles.input}>
-                            <option value="student">Student</option>
-                            <option value="graduated">Graduated</option>
-                            <option value="in-work">In work</option>
-                            <option value="unemployed">Looking for a Job</option>
-                        </select>
 
                         <button style={styles.buttonPrimary}>Save</button>
                     </div>
@@ -142,16 +134,19 @@ const ProfileModal = ({ isOpen, onClose }) => {
 
     return createPortal(
         <div style={overlayStyle} onClick={onClose}>
-            <div style={modalContainerStyle} onClick={(e) => e.stopPropagation()}>
+            <div className="resp-modal-container" style={modalContainerStyle} onClick={(e) => e.stopPropagation()}>
 
-                <div style={sidebarStyle}>
-                    <h1 style={sidebarTitleStyle}>Settings</h1>
+                <div className="resp-modal-sidebar" style={sidebarStyle}>
+                    <h1 className="resp-sidebar-title" style={sidebarTitleStyle}>Settings</h1>
 
-                    <SidebarItem label="Profil" active={activeTab === 'profile'} onClick={() => setActiveTab('profile')} icon={<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>} circle={<circle cx="12" cy="7" r="4"></circle>} />
-                    <SidebarItem label="Preferences" active={activeTab === 'preferences'} onClick={() => setActiveTab('preferences')} icon={<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>} />
-                    <SidebarItem label="Account" active={activeTab === 'account'} onClick={() => setActiveTab('account')} icon={<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>} circle={<circle cx="12" cy="12" r="3"></circle>} />
+                    <div className="resp-sidebar-items" style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
+                        <SidebarItem label="Profile" active={activeTab === 'profile'} onClick={() => setActiveTab('profile')} icon={<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>} circle={<circle cx="12" cy="7" r="4"></circle>} />
+                        <SidebarItem label="Preferences" active={activeTab === 'preferences'} onClick={() => setActiveTab('preferences')} icon={<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>} />
+                        <SidebarItem label="Account" active={activeTab === 'account'} onClick={() => setActiveTab('account')} icon={<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>} circle={<circle cx="12" cy="12" r="3"></circle>} />
+                    </div>
 
                     <button
+                        className="resp-sidebar-close"
                         onClick={onClose}
                         style={{ marginTop: 'auto', padding: '12px', background: 'transparent', border: '1px solid rgba(51, 51, 51)', color: '#fff', borderRadius: '10px', cursor: 'pointer', fontWeight: '600' }}
                     >
@@ -160,9 +155,9 @@ const ProfileModal = ({ isOpen, onClose }) => {
 
                 </div>
 
-                <div style={contentAreaStyle}>
+                <div className="resp-modal-content" style={contentAreaStyle}>
 
-                    <div style={innerContentStyle}>{renderContent()}</div>
+                    <div className="resp-modal-inner" style={innerContentStyle}>{renderContent()}</div>
 
                 </div>
             </div>
@@ -223,7 +218,7 @@ const tagInputStyle = {
 };
 
 const overlayStyle = {
-    position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: '9999'
+    position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.7)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999,
 };
 
 const modalContainerStyle = {

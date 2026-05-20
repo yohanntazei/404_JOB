@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import CTA from '../components/cta';
-import Footer from '../components/footer';
-import OfferDetailView from '../components/offer-detail-view';
+import Footer from '../components/home/footer';
+import OfferDetailView from '../components/search/offer-detail-view';
+import { Helmet } from 'react-helmet-async';
 
 // For test purpose
 const ALL_OFFERS = [
@@ -57,13 +57,6 @@ const OfferDetail = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -110,28 +103,33 @@ const OfferDetail = () => {
 
 
   return (
+    <div>
+      <Helmet>
+        <title>{offer.title}</title>
+        <meta name="description" content={offer.description} />
+      </Helmet>
 
-    <div style={{ minHeight: '100vh', width: '100%', maxWidth: '100vw', margin: '0 auto', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Syne', sans-serif", overflowX: 'hidden', alignItems: 'center', animation: 'fadeUp 0.5s ease-in-out' }}>
+      <div style={{ minHeight: '100vh', width: '100%', maxWidth: '100vw', margin: '0 auto', background: 'var(--bg)', color: 'var(--text)', fontFamily: "'Syne', sans-serif", overflowX: 'hidden', alignItems: 'center', animation: 'fadeUp 0.5s ease-in-out' }}>
 
-      <div style={{ position: 'relative', width: '100%', minHeight: '100vh', marginTop: '80px' }}>
-        <div style={{ background: 'var(--bg)', minHeight: '100vh', paddingTop: '40px' }}>
-          <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 24px' }}>
-            {/* Back button */}
-            <Link to="/search" style={{ display: 'inline-block', marginBottom: '24px', color: '#FF8C00', textDecoration: 'none', fontWeight: 550 }}>
-              ← Back to results
-            </Link>
-            {/* Offer details */}
-            <OfferDetailView offer={offer} />
+        <main style={{ position: 'relative', width: '100%', minHeight: '100vh', marginTop: '80px' }}>
+          <div style={{ background: 'var(--bg)', minHeight: '100vh', paddingTop: '40px' }}>
+            <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 24px' }}>
+              {/* Back button */}
+              <Link to="/search" style={{ display: 'inline-block', marginBottom: '24px', color: '#FF8C00', textDecoration: 'none', fontWeight: 550 }}>
+                ← Back to results
+              </Link>
+              {/* Offer details */}
+              <OfferDetailView offer={offer} />
+            </div>
           </div>
-        </div>
-      </div>
 
 
 
-      {/* FOOTER */}
-      < Footer />
 
-      <style>{`
+          {/* FOOTER */}
+          < Footer />
+
+          <style>{`
             @keyframes rotateGlow {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(0deg); }
@@ -149,8 +147,9 @@ const OfferDetail = () => {
         html { scroll-behavior: smooth; }
         
       `}</style>
-
-    </div >
+        </main>
+      </div >
+    </div>
   );
 };
 

@@ -1,12 +1,11 @@
-// components/search-bar.jsx
 import { useState } from 'react';
 
 const SearchBar = ({ onSearch, isLoading = false }) => {
-    const [query, setQuery] = useState('');      // Job
-    const [location, setLocation] = useState(''); // Where
+    const [query, setQuery] = useState('');
+    const [location, setLocation] = useState('');
     const [isHovered, setIsHovered] = useState(null);
+    const [isFocused, setIsFocused] = useState(null);
 
-    // Submit form
     const handleSubmit = (e) => {
         e.preventDefault();
         onSearch({ query: query.trim(), location: location.trim() });
@@ -16,9 +15,8 @@ const SearchBar = ({ onSearch, isLoading = false }) => {
     const containerStyle = {
         zIndex: 100,
         display: 'flex',
-        flexDirection: window.innerWidth > 640 ? 'row' : 'column',
         backgroundColor: '#ffffff',
-        borderRadius: '16px',
+        borderRadius: '31px',
         border: '1px solid #E5E5E5',
         height: '100%',
         overflow: 'visible',
@@ -30,9 +28,8 @@ const SearchBar = ({ onSearch, isLoading = false }) => {
         flex: 1,
         padding: '20px 24px',
         borderRight: 'none',
-        borderRadius: '16px',
-        borderBottom: window.innerWidth <= 640 ? '1px solid #F3F4F6' : 'none',
-        backgroundColor: isHovered === id ? '#F3F3F4' : 'transparent',
+        borderRadius: '31px',
+        backgroundColor: (isHovered === id || isFocused === id) ? '#F3F3F4' : 'transparent',
         transition: 'background-color 0.2s ease',
         cursor: 'pointer',
     });
@@ -43,17 +40,20 @@ const SearchBar = ({ onSearch, isLoading = false }) => {
         fontWeight: '700',
         textTransform: 'uppercase',
         marginBottom: '4px',
-        color: '#000000'
+        color: '#000000',
+        display: 'block'
     };
 
-    const inputStyle = {
+    const inputStyle = (id) => ({
         width: '100%',
         border: 'none',
         outline: 'none',
         fontSize: '16px',
         color: '#606060',
-        backgroundColor: 'transparent'
-    };
+        backgroundColor: 'transparent',
+        boxShadow: isFocused === id ? '0 1px 0px #FF8C00' : 'none',
+        transition: 'box-shadow 0.2s ease'
+    });
 
     const buttonStyle = {
         backgroundColor: '#FF8C00',
@@ -68,22 +68,24 @@ const SearchBar = ({ onSearch, isLoading = false }) => {
         cursor: isLoading ? 'not-allowed' : 'pointer',
         height: '44px',
         opacity: isLoading ? 0.7 : 1,
-        transition: 'opacity 0.2s'
+        transition: 'all 0.2s ease',
     };
 
     return (
-        // Form
         <form
             id="SearchForm"
             role="search"
+            className="resp-searchbar"
             style={containerStyle}
             onSubmit={handleSubmit}
         >
             {/* Job Section */}
             <div
+                className="resp-searchbar-section"
                 style={sectionStyle('job')}
                 onMouseEnter={() => setIsHovered('job')}
                 onMouseLeave={() => setIsHovered(null)}
+                onClick={() => document.getElementById('search-query').focus()}
             >
                 <label htmlFor="search-query" style={labelStyle}>Work</label>
                 <input
@@ -92,15 +94,19 @@ const SearchBar = ({ onSearch, isLoading = false }) => {
                     placeholder="Job, Company..."
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    style={inputStyle}
+                    style={inputStyle('job')}
+                    onFocus={() => setIsFocused('job')}
+                    onBlur={() => setIsFocused(null)}
                 />
             </div>
 
             {/* Where Section */}
             <div
+                className="resp-searchbar-section"
                 style={sectionStyle('where')}
                 onMouseEnter={() => setIsHovered('where')}
                 onMouseLeave={() => setIsHovered(null)}
+                onClick={() => document.getElementById('search-location').focus()}
             >
                 <label htmlFor="search-location" style={labelStyle}>Where</label>
                 <input
@@ -109,18 +115,24 @@ const SearchBar = ({ onSearch, isLoading = false }) => {
                     placeholder="City, State..."
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    style={inputStyle}
+                    style={inputStyle('where')}
+                    onFocus={() => setIsFocused('where')}
+                    onBlur={() => setIsFocused(null)}
                 />
             </div>
 
             {/* Button */}
-            <div style={{ display: 'flex', alignItems: 'center', boxSizing: 'border-box' }}>
+            <div className="resp-searchbar-buttonwrap" style={{ display: 'flex', alignItems: 'center', boxSizing: 'border-box' }}>
                 <button
-                    onMouseEnter={e => {
-                        e.currentTarget.style.transform = 'translateY(-0.5px)';
+                    onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.02)'}
+                    onMouseLeave={e => e.currentTarget.style.transform = 'none'}
+                    onFocus={e => {
+                        e.currentTarget.style.transform = 'scale(1.02)';
+                        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(255, 140, 0, 0.4)';
                     }}
-                    onMouseLeave={e => {
+                    onBlur={e => {
                         e.currentTarget.style.transform = 'none';
+                        e.currentTarget.style.boxShadow = 'none';
                     }}
                     type="submit"
                     style={buttonStyle}

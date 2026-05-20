@@ -1,24 +1,24 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
-import NavBar from './components/navbar';
-import ProfileModal from './components/profile-modal';
+import NavBar from './components/home/navbar';
+import ProfileModal from './components/home/profile-modal';
 
-import Home from './pages/Home';
-import Search from './pages/Search';
-import Dashboard from './pages/Dashboard';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import OfferDetail from './pages/OfferDetail';
-import Admin from './pages/Admin';
-import Entreprises from './pages/Entreprises';
-import OnBoarding from './pages/OnBoarding';
-import Blog from './pages/Blog';
+const Home = lazy(() => import('./pages/Home'));
+const Search = lazy(() => import('./pages/Search'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const OfferDetail = lazy(() => import('./pages/OfferDetail'));
+const Admin = lazy(() => import('./pages/Admin'));
+const Entreprises = lazy(() => import('./pages/Entreprises'));
+const Blog = lazy(() => import('./pages/Blog'));
 
 function AppContent() {
   const location = useLocation();
   const navigate = useNavigate();
-
   const isModalOpen = location.pathname === '/profile';
 
   const closeModal = () => {
@@ -32,19 +32,20 @@ function AppContent() {
   return (
     <>
       <NavBar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/search" element={<Search />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/offer/:id" element={<OfferDetail />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/Entreprises" element={<Entreprises />} />
-        <Route path="/onboarding" element={<OnBoarding />} />
-        <Route path="/blog" element={<Blog />} />
-        <Route path="/profile" element={<Home />} />
-      </Routes>
+      <Suspense fallback={<div style={{ padding: '2rem', textAlign: 'center' }}>Loading...</div>}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/search" element={<Search />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/offer/:id" element={<OfferDetail />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/Entreprises" element={<Entreprises />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/profile" element={<Home />} />
+        </Routes>
+      </Suspense>
       <ProfileModal isOpen={isModalOpen} onClose={closeModal} />
     </>
   );
@@ -52,13 +53,15 @@ function AppContent() {
 
 function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <Router>
-          <AppContent />
-        </Router>
-      </AuthProvider>
-    </ThemeProvider>
+    <HelmetProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <Router>
+            <AppContent />
+          </Router>
+        </AuthProvider>
+      </ThemeProvider>
+    </HelmetProvider>
   );
 }
 
