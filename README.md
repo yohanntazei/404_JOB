@@ -4,7 +4,7 @@
 
 - collect and normalize job offers from external sources
 - help users explore opportunities through a dedicated frontend and dashboard
-- provide a real project setup with backend API, database, containerization, CI, and technical documentation
+- provide a real project setup with backend API, database persistence, containerization, CI, and technical documentation
 
 The repository is organized as a multi-service application with a React frontend, a Node.js and Express backend, and a PostgreSQL database.
 
@@ -61,6 +61,16 @@ The frontend is served through Vite inside the `frontend` container.
 ### Backend
 
 The backend exposes the API and the authentication layer.
+Current backend capabilities include:
+
+- authentication with access and refresh tokens
+- role-based access control
+- offer search and detail routes
+- offer recommendations
+- admin statistics
+- WeLoveDevs ingestion trigger
+- company offer management routes
+
 It also provides a health endpoint used by Docker Compose healthchecks:
 
 - `GET /health`
@@ -71,6 +81,8 @@ The database uses PostgreSQL and persists data through the Docker volume `db_dat
 Initialization is based on:
 
 - `database/migrations/001_init.sql`
+- `database/migrations/002_add_offer_rich_fields.sql`
+- `database/migrations/003_add_offer_created_by.sql`
 - `database/seeds/seed_dev.sql`
 
 ## CI
@@ -106,5 +118,8 @@ The repository already includes:
 - a multi-service Docker setup
 - a backend authentication flow with JWT access and refresh tokens
 - role-based access control
+- WeLoveDevs ingestion support
+- offer recommendations and admin statistics
+- company offer management
 - a documented relational database schema
 - a CI workflow aligned with the project requirements
