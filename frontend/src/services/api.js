@@ -168,6 +168,13 @@ export const normalizeOffer = (offer) => {
     companyType: offer.source,
     experience: offer.requiredExperience,
     source: offer.source,
-    url: offer.url,
+    url: (() => {
+      const rawUrl = offer.url || offer.link || offer.originUrl;
+      if (!rawUrl) return null;
+
+      return rawUrl.startsWith('http://') || rawUrl.startsWith('https://')
+          ? rawUrl
+          : `https://${rawUrl}`;
+    })(),
   };
 };

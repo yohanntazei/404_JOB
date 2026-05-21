@@ -88,12 +88,32 @@ const OfferDetail = () => {
                 ← Back to results
               </Link>
               {/* Offer details */}
-              <OfferDetailView offer={offer} />
-              <a href={offer.url} target="_blank" rel="noopener noreferrer" style={{
-                marginTop: 'auto', alignSelf: 'flex-end', marginBottom: '24px', color: '#fff', backgroundColor: '#FF8C00', textDecoration: 'none', fontWeight: 600, padding: '10px 24px', borderRadius: '8px', fontSize: '14px', textAlign: 'center', transition: 'background-color 0.2s', cursor: 'pointer'
-              }}>
-                Apply
-              </a>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <OfferDetailView offer={offer} />
+
+                {offer.url && (
+                    <a
+                        href={offer.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          alignSelf: 'flex-end',
+                          marginBottom: '24px',
+                          color: '#fff',
+                          backgroundColor: '#FF8C00',
+                          textDecoration: 'none',
+                          fontWeight: 600,
+                          padding: '10px 24px',
+                          borderRadius: '8px',
+                          fontSize: '14px',
+                          textAlign: 'center',
+                          transition: 'background-color 0.2s',
+                          cursor: 'pointer'
+                }}>
+                  Apply
+                </a>
+                    )}
+              </div>
               {recommendations.length > 0 && (
                 <section style={{ marginTop: '32px', marginBottom: '48px' }}>
                   <h2 style={{ color: 'var(--text)', marginBottom: '16px' }}>Similar offers</h2>

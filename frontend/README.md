@@ -1,75 +1,145 @@
 # 404Job / FRONTEND
 
-Ce dossier contient la partie frontend/ du projet **Job Aggregator**, en partenariat avec **WeLoveDevs**.
+This folder contains the frontend part of the **Job Aggregator** project, in partnership with **WeLoveDevs**.
 
 ---
 
-## Objectif du projet
+## Project objective
 
-Concevoir et livrer une plateforme d'aggrégation d'offres d'emploi et de stage qui collecte des offres externes, normalise les données et aide les utilisateurs à prendre de meilleures décisions dans leur recherche d'emploi.
+Design and deliver a job and internship aggregation platform that collects external offers, standardizes data and helps users make better decisions in their job search.
 
 ---
 
-## Structure du dossier
+## Folder structure
 
 ```
-
+.
+├── Dockerfile
+├── README.md
+├── eslint.config.js
+├── index.html
+├── package.json
+├── vite.config.js
+├── docs/
+│   ├── 00_Accessibility/
+│   ├── 01_Research/
+│   ├── 02_Personas/
+│   ├── 03_User-Journey/
+│   ├── 04_Wireframes/
+│   ├── 05_Mockups/
+│   ├── 06_FeedBack/
+│   ├── 07_Prioritization/
+│   └── 08_Pitch/
+│   
+├── public/
+│
+└── src
+    ├── App.css
+    ├── App.jsx
+    ├── index.css
+    ├── main.jsx
+    ├── assets/
+    ├── components/
+    │   ├── admin/
+    │   │   ├── admin-stats.jsx
+    │   │   ├── offer-modal.jsx
+    │   │   ├── offer-table.jsx
+    │   │   └── user-table.jsx
+    │   ├── dashboard/
+    │   │   ├── card-label.jsx
+    │   │   ├── contract-badges.jsx
+    │   │   └── salary-chart.jsx
+    │   ├── home/
+    │   │   ├── carousel.jsx
+    │   │   ├── cta.jsx
+    │   │   ├── footer.jsx
+    │   │   ├── navbar.jsx
+    │   │   ├── profile-modal.jsx
+    │   │   └── selector.jsx
+    │   └── search/
+    │       ├── date-range-dropdown.jsx
+    │       ├── offer-detail-view.jsx
+    │       ├── search-bar.jsx
+    │       ├── search-filter-bar.jsx
+    │       └── search-offer-card.jsx
+    ├── context/
+    │   ├── AuthContext.jsx
+    │   └── ThemeContext.jsx
+    ├── pages/
+    │   ├── Admin.jsx
+    │   ├── Blog.jsx
+    │   ├── Dashboard.jsx
+    │   ├── Entreprises.jsx
+    │   ├── Home.jsx
+    │   ├── Login.jsx
+    │   ├── NotFound.jsx
+    │   ├── OfferDetail.jsx
+    │   ├── Register.jsx
+    │   ├── Search.jsx
+    │   ├── admin.css
+    │   ├── blog.css
+    │   ├── dashboard.css
+    │   ├── home.css
+    │   └── search.css
+    └── services
+        └── api.js
 ```
 
 ---
 
-## Stack technique
+## Technical stack
 
-### Base du projet
-- **Langage** : JavaScript + JSX
-- **Gestionnaire de paquets** : npm (`package-lock.json`)
+### Basis of the project
+- **Language** : JavaScript + JSX
+- **Package Manager** : npm (`package-lock.json`)
 
-### Framework et Runtime UI
+### Framework & Runtime UI
 
-- **React** | Framework moderne et fluide - Large compatibilité avec les éléments d'accessibilité
-- **React DOM** | Renderer officiel de React pour le Web (Gestion cycle de vie client / Optimisation des mises à jour) - Fiable et performant
-- **Routage** : `react-roouter-dom`| Permet la gestion déclarative des routes - Protection des pages en fonction du rôle utilisateur (admin/user)
-- **Gestion d'état locale** : `Hooks React` + `Context API` | Standard - Gestion d'état adaptée à chaque besoin - Pas de dépendances externes - Utilisation pour l'accessibilité
+- **React** | Modern and fluid framework - Broad compatibility with accessibility features
+- **React DOM** | ROfficial React renderer for the web (Customer lifecycle management / Update optimization) - Reliable and high-performing
+- **React Helmet Sync** | Head and metadata management / SEO optimization
+- **Routing** : `react-roouter-dom`| Enables declarative route management - Page protection based on user role (admin/user)
+- **Local state management** : `Hooks React` + `Context API` | Standard - State management adapted to each need - No external dependencies - Use for accessibility
 
 ### Build / Dev Server
 
-- **Vite** | Vitesse / Configuration minimale / Build final optimisé
-- **Scripts disponibles** : `npm run dev`, `npm run preview`, `npm run build`
+- **Vite** | Speed / Minimum configuration / Optimized final build
+- **Available scripts** : `npm run dev`, `npm run preview`, `npm run build`
 
 ### Styling
 
-- **CSS Custom** | Personnalisation maximale et libre de chaque élément et/ou composant
-- **Tailwind** | Certaines classes peuvent être présentes afin d'optimiser la mise en style par des configurations déjà prédéfinies
+- **CSS Custom** | Maximum and unrestricted customization of each element and/or component
+- **Tailwind** | Certain classes may be present to optimize styling using predefined configurations.
 
-### Communication API / Données
+### API / Data communication
 
-- **Axios** | JSON automatique, Timeout, Meilleure gestion d'erreur, Intercepteur (token jwt par exemple)
+- **Javascript** | Security and session management, requests, APIs, data normalization.
 
-### UI/Composants tiers
+### UI/Third-Party Components
 
-- **react-slick** / **react-carousel** | Nécessaires pour certaines éléments et leur rendu
+- **react-slick** / **react-carousel** | Necessary for certain elements and their rendering.
 
-## Fonctionnalités principales
+## Main features
 
-- Inscription, Connexion, Gestion de session (Users / Entreprises / Admins)
-- Dashboard avec visualisation des données (Data Feature) et Output IA
-- Recherche et filtrage avancé des offres
-- Page détaillée d'une offre complète.
-- Interface Admin (modération, gestion des utilisateurs)
-- Accessibilité sur 3 flux clés
-- Gestion des états
- 
-> D'autres fonctionnalités sont disponibles.
+- Registration, Login, Session Management (Users / Companies / Admins)
+- Dashboard with data visualization (Data Feature) and AI Output
+- Advanced search and filtering of offers
+- Detailed page for a complete offer
+- Admin interface (moderation, user management)
+- Accessibility across 3 key feeds
+- Status management
+
+> Other features are available.
 
 ---
 
-# Accesibilité
+# Accessibility
 
- - Respect des critères WCAG 2.1 AA sur les flux : Inscription, Recherche, Détail Offre.
- - Audit Automatisé () --- [voir docs/]
+- Compliance with WCAG 2.1 AA criteria for the following flows: Registration, Search, Offer Details.
+- Automated audit via Lighthouse --- [see docs/](./docs)
 
  ---
 
- # Lancement
+ # Launch
 
-> Afin de lancer la plateforme et de profiter au mieux de ce qu'elle offre, depuis la racine du dépôt avec Docker Compose vous pouvez initialiser et lancer frontend/backend/db... **en une seule commande**.
+To launch the platform and make the most of what it offers, from the repository root with Docker Compose you can initialize and launch frontend/backend/db... **in a single command**.
