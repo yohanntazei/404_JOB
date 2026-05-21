@@ -11,6 +11,8 @@ const {
 const publicUser = (user) => ({
   id: user.id,
   email: user.email,
+  firstName: user.firstName,
+  lastName: user.lastName,
   role: user.role,
   createdAt: user.createdAt,
 });
@@ -31,7 +33,7 @@ const authResponse = async (user, statusCode, res) => {
 
 const register = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, firstName, lastName } = req.body;
     const existingUser = await User.findByEmail(email);
 
     if (existingUser) {
@@ -49,6 +51,8 @@ const register = async (req, res, next) => {
       email,
       passwordHash,
       roleId: defaultRole.id,
+      firstName,
+      lastName,
     });
 
     return authResponse(user, 201, res);

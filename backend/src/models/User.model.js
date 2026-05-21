@@ -8,6 +8,8 @@ const mapUser = (row) => {
   return {
     id: row.id,
     email: row.email,
+    firstName: row.first_name,
+    lastName: row.last_name,
     passwordHash: row.password_hash,
     roleId: row.role_id,
     role: row.role_name,
@@ -21,6 +23,8 @@ const userSelect = `
   SELECT
     users.id,
     users.email,
+    users.first_name,
+    users.last_name,
     users.password_hash,
     users.role_id,
     roles.name AS role_name,
@@ -31,14 +35,14 @@ const userSelect = `
   JOIN roles ON roles.id = users.role_id
 `;
 
-const create = async ({ email, passwordHash, roleId }) => {
+const create = async ({ email, passwordHash, roleId, firstName = null, lastName = null }) => {
   const result = await db.query(
     `
-      INSERT INTO users (email, password_hash, role_id)
-      VALUES ($1, $2, $3)
-      RETURNING id, email, password_hash, role_id, refresh_token_hash, created_at, updated_at
+      INSERT INTO users (email, password_hash, role_id, first_name, last_name)
+      VALUES ($1, $2, $3, $4, $5)
+      RETURNING id
     `,
-    [email.toLowerCase(), passwordHash, roleId]
+    [email.toLowerCase(), passwordHash, roleId, firstName, lastName]
   );
 
   return findById(result.rows[0].id);

@@ -7,8 +7,26 @@ const validationError = (message) => {
   return error;
 };
 
+const normalizeOptionalName = (value, fieldName) => {
+  if (value === undefined || value === null || value === "") {
+    return null;
+  }
+
+  if (typeof value !== "string") {
+    throw validationError(`${fieldName} must be a string.`);
+  }
+
+  const trimmed = value.trim();
+
+  if (trimmed.length > 100) {
+    throw validationError(`${fieldName} cannot exceed 100 characters.`);
+  }
+
+  return trimmed || null;
+};
+
 const validateAuthCredentials = (req, res, next) => {
-  const { email, password } = req.body;
+  const { email, password, firstName, lastName } = req.body;
 
   if (!email || !password) {
     return next(validationError("Email and password are required."));
@@ -22,8 +40,14 @@ const validateAuthCredentials = (req, res, next) => {
     return next(validationError("Password must contain at least 8 characters."));
   }
 
-  req.body.email = email.trim().toLowerCase();
-  return next();
+  try {
+    req.body.email = email.trim().toLowerCase();
+    req.body.firstName = normalizeOptionalName(firstName, "firstName");
+    req.body.lastName = normalizeOptionalName(lastName, "lastName");
+    return next();
+  } catch (error) {
+    return next(error);
+  }
 };
 
 const validateLoginCredentials = (req, res, next) => {
