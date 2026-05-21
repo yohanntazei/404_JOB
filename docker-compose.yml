@@ -38,6 +38,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
       JWT_SECRET: ${JWT_SECRET:-change_me}
       WELOVEDEVS_API_KEY: ${WELOVEDEVS_API_KEY:-replace_me}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     ports:
       - "${BACKEND_PORT:-3001}:3001"
     depends_on:

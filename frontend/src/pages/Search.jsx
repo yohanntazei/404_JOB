@@ -52,11 +52,11 @@ const Search = () => {
       }
 
       if (currentDateRange.range) {
-        const start = new Date(currentDateRange.range.start);
-        const end = new Date(currentDateRange.range.end);
+        const start = currentDateRange.range.start;
+        const end = currentDateRange.range.end;
         filtered = filtered.filter(o => {
-          const pub = new Date(o.publishedAt);
-          return pub >= start && pub < end;
+          const pub = o.publishedAt || '';
+          return pub >= start && pub <= end;
         });
       }
 

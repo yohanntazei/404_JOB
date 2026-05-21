@@ -21,6 +21,8 @@ export default defineConfig([
       'no-unused-vars': 'warn',
       'react-refresh/only-export-components': 'warn',
       'no-dupe-keys': 'error',
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/exhaustive-deps': 'warn',
     },
   },
 ])
