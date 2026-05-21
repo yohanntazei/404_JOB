@@ -41,11 +41,11 @@ const OfferCard = ({ offer }) => {
                             style={logoStyle}
                         />
                     ) : (
-                        <div style={placeholderLogoStyle}>
-                            <span style={placeholderTextStyle}>
-                                {company ? company.charAt(0).toUpperCase() : '?'}
-                            </span>
-                        </div>
+                        <img
+                            src="/404.png"
+                            alt={`${company} logo`}
+                            style={logoStyle}
+                        />
                     )}
                 </div>
 

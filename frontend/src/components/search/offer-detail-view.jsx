@@ -27,9 +27,7 @@ const OfferDetailView = ({ offer }) => {
                     {companyLogo ? (
                         <img src={companyLogo} alt={`${company} logo`} style={logoStyle} />
                     ) : (
-                        <div style={placeholderLogoStyle}>
-                            <span style={placeholderTextStyle}>{company?.charAt(0).toUpperCase()}</span>
-                        </div>
+                        <img src="/404.png" alt={`${company} logo`} style={logoStyle} />
                     )}
                 </div>
                 {/* Offer Content */}
