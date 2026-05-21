@@ -8,6 +8,8 @@ import { Helmet } from 'react-helmet-async';
 import { normalizeOffer, offersApi } from '../services/api';
 import './search.css';
 
+const PAGE_SIZE = 20;
+
 const Search = () => {
   const [dateRange, setDateRange] = useState({
     label: 'ALL TIME',
@@ -16,18 +18,22 @@ const Search = () => {
   const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
 
   const [lastAppliedFilters, setLastAppliedFilters] = useState({});
   const [lastSearch, setLastSearch] = useState({});
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const applyAllFilters = async (filtersToApply = {}, currentDateRange = dateRange, searchToApply = lastSearch) => {
+  const applyAllFilters = async (filtersToApply = {}, currentDateRange = dateRange, searchToApply = lastSearch, currentPage = 1) => {
     setLoading(true);
     setError(null);
 
     try {
       const result = await offersApi.list({
-        limit: 100,
+        page: currentPage,
+        limit: PAGE_SIZE,
         search: searchToApply.query,
         location: searchToApply.location,
         contractType: filtersToApply.contractTypes?.[0],
@@ -52,15 +58,18 @@ const Search = () => {
       }
 
       if (currentDateRange.range) {
-        const start = new Date(currentDateRange.range.start);
-        const end = new Date(currentDateRange.range.end);
+        const start = currentDateRange.range.start;
+        const end = currentDateRange.range.end;
         filtered = filtered.filter(o => {
-          const pub = new Date(o.publishedAt);
+          const pub = o.publishedAt || '';
           return pub >= start && pub <= end;
         });
       }
 
       setOffers(filtered);
+      setPage(currentPage);
+      setTotalPages(result.pagination?.totalPages || 1);
+      setTotal(result.pagination?.total || 0);
     } catch (error) {
       setError(error.message);
       setOffers([]);
@@ -71,17 +80,22 @@ const Search = () => {
 
   const handleApplyFilters = (appliedFilters) => {
     setLastAppliedFilters(appliedFilters);
-    applyAllFilters(appliedFilters, dateRange);
+    applyAllFilters(appliedFilters, dateRange, lastSearch, 1);
   };
 
   const handleDateRangeSelectAndFilter = (selected) => {
     setDateRange(selected);
-    applyAllFilters(lastAppliedFilters, selected, lastSearch);
+    applyAllFilters(lastAppliedFilters, selected, lastSearch, 1);
   };
 
   const handleSearch = (search) => {
     setLastSearch(search);
-    applyAllFilters(lastAppliedFilters, dateRange, search);
+    applyAllFilters(lastAppliedFilters, dateRange, search, 1);
+  };
+
+  const handlePageChange = (newPage) => {
+    applyAllFilters(lastAppliedFilters, dateRange, lastSearch, newPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
 
@@ -130,7 +144,7 @@ const Search = () => {
                 {/* Stats filters date */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
                   <div style={{ fontSize: '24px', fontWeight: '600' }}>
-                    {offers.length} OFFER(S)
+                    {total} OFFER(S)
                   </div>
 
                   {/*Filters Button*/}
@@ -177,6 +191,39 @@ const Search = () => {
                   offers.map(offer => <OfferCard key={offer.id} offer={offer} />)
                 )}
               </div>
+
+              {/* Pagination */}
+              {totalPages > 1 && !loading && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '24px 0' }}>
+                  <button
+                    onClick={() => handlePageChange(page - 1)}
+                    disabled={page <= 1}
+                    style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border)', background: 'none', color: page <= 1 ? 'var(--text-subtle)' : 'var(--text)', cursor: page <= 1 ? 'default' : 'pointer', fontFamily: "'Syne', sans-serif", fontWeight: 600 }}
+                  >
+                    ←
+                  </button>
+                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                    const start = Math.max(1, Math.min(page - 2, totalPages - 4));
+                    const p = start + i;
+                    return (
+                      <button
+                        key={p}
+                        onClick={() => handlePageChange(p)}
+                        style={{ padding: '8px 14px', borderRadius: '8px', border: p === page ? '2px solid #FF8C00' : '1px solid var(--border)', background: p === page ? '#FF8C00' : 'none', color: p === page ? '#fff' : 'var(--text)', cursor: 'pointer', fontFamily: "'Syne', sans-serif", fontWeight: 600 }}
+                      >
+                        {p}
+                      </button>
+                    );
+                  })}
+                  <button
+                    onClick={() => handlePageChange(page + 1)}
+                    disabled={page >= totalPages}
+                    style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border)', background: 'none', color: page >= totalPages ? 'var(--text-subtle)' : 'var(--text)', cursor: page >= totalPages ? 'default' : 'pointer', fontFamily: "'Syne', sans-serif", fontWeight: 600 }}
+                  >
+                    →
+                  </button>
+                </div>
+              )}
 
             </div>
           </div>

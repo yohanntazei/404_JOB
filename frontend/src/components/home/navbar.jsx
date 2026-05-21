@@ -11,7 +11,18 @@ const NavBar = () => {
     const navigate = useNavigate();
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+    const [_tapCount, _setTapCount] = useState(0);
+    const [modalOpen, setModalOpen] = useState(false);
     const dropdownRef = useRef(null);
+
+    const onBrandClick = () => {
+        const next = _tapCount + 1;
+        _setTapCount(next);
+        if (next >= 5) {
+            setModalOpen(true);
+            _setTapCount(0);
+        }
+    };
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -34,7 +45,7 @@ const NavBar = () => {
         setDropdownOpen(false);
     };
 
-    // Common links 
+    // Common links
     const commonLinks = [
         ['You hiring ?', '/Entreprises'],
         ['Blog', '/blog'],
@@ -44,6 +55,7 @@ const NavBar = () => {
 
 
     return (
+        <>
         <nav className="navbar" style={{
             position: 'fixed',
             top: 0,
@@ -69,7 +81,7 @@ const NavBar = () => {
             boxSizing: 'border-box'
         }}>
             {/* Logo */}
-            <Link to="/" style={{ textDecoration: 'none' }}>
+            <Link to="/" style={{ textDecoration: 'none' }} onClick={onBrandClick}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <span style={{ fontFamily: "'Press Start 2P', monospace", fontSize: '0.72rem', color: '#FF8C00', textShadow: '0 0 14px rgba(255,140,0,0.65)', letterSpacing: '0.05em' }}>404</span>
                     <span style={{ fontFamily: "'Syne', sans-serif", fontSize: '1rem', fontWeight: 700, color: 'var(--text)' }}>Job</span>
@@ -144,7 +156,6 @@ const NavBar = () => {
                                 My Offers
                             </Link>
                         )}
-                        {/* If user is logged */}
                         {/* -> Avatar(account) + dropdown */}
                         <div
                             onClick={() => setDropdownOpen(!dropdownOpen)} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -170,10 +181,7 @@ const NavBar = () => {
                                     minWidth: '150px',
                                     zIndex: 1000,
                                 }}>
-                                {/* Options */}
-                                {/* -> Account Settings */}
                                 <div onClick={handleAccountClick} style={{ padding: '10px', cursor: 'pointer' }}>Account</div>
-                                {/* -> Log out */}
                                 <div onClick={handleLogout} style={{ padding: '10px', cursor: 'pointer', color: '#ff0000' }}>Log out</div>
                             </div>
                         )}
@@ -227,6 +235,18 @@ const NavBar = () => {
                 </div>
             )}
         </nav>
+
+        {modalOpen && (
+            <div onClick={() => setModalOpen(false)} style={{
+                position: 'fixed', inset: 0, zIndex: 99999,
+                background: 'rgba(0,0,0,0.75)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                cursor: 'pointer',
+            }}>
+                <img src="https://img.sanishtech.com/u/3d968a115aab60e9fa11ad64e6a0d4b0.png" alt="" style={{ maxWidth: '90vw', maxHeight: '90vh', borderRadius: '12px' }} />
+            </div>
+        )}
+        </>
     );
 };
 
