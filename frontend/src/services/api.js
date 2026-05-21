@@ -86,10 +86,10 @@ const request = async (path, options = {}) => {
 };
 
 export const authApi = {
-  register: ({ email, password }) =>
+  register: ({ email, password, firstName, lastName }) =>
     request("/api/auth/register", {
       method: "POST",
-      body: { email, password },
+      body: { email, password, firstName, lastName },
       token: null,
     }),
 

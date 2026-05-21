@@ -69,16 +69,11 @@ const Register = () => {
             const authData = await authApi.register({
                 email: formData.get('email'),
                 password: formData.get('password'),
+                firstName,
+                lastName,
             });
 
-            login({
-                ...authData,
-                user: {
-                    ...authData.user,
-                    firstName,
-                    lastName,
-                },
-            });
+            login(authData);
             navigate('/search');
         } catch (error) {
             setStatus({ loading: false, error: error.message });
