@@ -7,10 +7,32 @@ import CardLabel from '../components/dashboard/card-label';
 import SalaryChart from '../components/dashboard/salary-chart';
 import ContractBadges from '../components/dashboard/contract-badges';
 import OfferCard from '../components/search/search-offer-card';
+import { useAuth } from '../context/AuthContext';
 import './dashboard.css';
 
+const capitalize = (value) => {
+  if (!value) return '';
+  return value.charAt(0).toUpperCase() + value.slice(1);
+};
+
+const getDisplayFirstName = (authUser) => {
+  if (!authUser) return '';
+
+  const storedName = authUser.firstName || authUser.firstname || authUser.name;
+  if (typeof storedName === 'string' && storedName.trim()) {
+    return capitalize(storedName.trim().split(/\s+/)[0]);
+  }
+
+  if (typeof authUser.email === 'string' && authUser.email.includes('@')) {
+    const emailPrefix = authUser.email.split('@')[0].split(/[._-]/)[0];
+    return capitalize(emailPrefix);
+  }
+
+  return '';
+};
 
 const Dashboard = () => {
+  const { user: authUser } = useAuth();
   const [user, setUser] = useState(null);
   const [stats, setStats] = useState(null);
   const [topSkills, setTopSkills] = useState([]);
@@ -55,7 +77,7 @@ const Dashboard = () => {
 
         // For test purpose 
         const userMock = {
-          name: 'Yohann',
+          name: getDisplayFirstName(authUser),
           skills: ['React', 'Node.js', 'Python'],
         };
 
@@ -179,7 +201,7 @@ const Dashboard = () => {
     };
 
     fetchDashboardData();
-  }, []);
+  }, [authUser]);
 
   if (loading) {
     return (
@@ -263,7 +285,7 @@ const Dashboard = () => {
                   color: 'var(--text)',
                 }}
               >
-                Hello{user ? `, ${user.name}` : ''}.
+                Hello{user?.name ? `, ${user.name}` : ''}.
               </div>
               <div style={{ fontSize: '14px', color: 'var(--text-subtle)', marginBottom: '20px' }}>
                 {stats
