@@ -13,6 +13,7 @@ const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const OfferDetail = lazy(() => import('./pages/OfferDetail'));
 const Admin = lazy(() => import('./pages/Admin'));
+const CompanyDashboard = lazy(() => import('./pages/CompanyDashboard'));
 const Entreprises = lazy(() => import('./pages/Entreprises'));
 const Blog = lazy(() => import('./pages/Blog'));
 const NotFound404 = lazy(() => import('./pages/NotFound'));
@@ -42,6 +43,7 @@ function AppContent() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/offer/:id" element={<OfferDetail />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/company" element={<CompanyDashboard />} />
           <Route path="/Entreprises" element={<Entreprises />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/profile" element={<Home />} />
