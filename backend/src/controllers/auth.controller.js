@@ -34,14 +34,16 @@ const authResponse = async (user, statusCode, res) => {
 
 const register = async (req, res, next) => {
   try {
-    const { email, password, firstName, lastName } = req.body;
+    const { email, password, firstName, lastName, role } = req.body;
     const existingUser = await User.findByEmail(email);
 
     if (existingUser) {
       return res.status(409).json({ error: "Email is already registered." });
     }
 
-    const defaultRole = await Role.findDefaultUserRole();
+    const allowedRoles = ["user", "company"];
+    const roleName = allowedRoles.includes(role) ? role : "user";
+    const defaultRole = await Role.findByName(roleName);
 
     if (!defaultRole) {
       return res.status(500).json({ error: "Default user role is missing." });
