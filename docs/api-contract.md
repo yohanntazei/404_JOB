@@ -58,9 +58,13 @@ Body:
 ```json
 {
   "email": "user@example.com",
-  "password": "Password123!"
+  "password": "Password123!",
+  "firstName": "Jane",
+  "lastName": "Doe"
 }
 ```
+
+`firstName` and `lastName` are optional profile fields. When provided, they are stored on the user account and returned by authentication responses.
 
 Success `201`:
 
@@ -69,6 +73,8 @@ Success `201`:
   "user": {
     "id": "uuid",
     "email": "user@example.com",
+    "firstName": "Jane",
+    "lastName": "Doe",
     "role": "user",
     "createdAt": "2026-05-20T00:00:00.000Z"
   },

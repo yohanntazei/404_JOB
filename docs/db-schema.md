@@ -34,6 +34,8 @@ Current intended values:
 
 - `id`: UUID primary key
 - `email`: unique user email
+- `first_name`: optional user first name
+- `last_name`: optional user last name
 - `password_hash`: hashed password storage
 - `role_id`: foreign key to `roles.id`
 - `refresh_token_hash`: optional hashed refresh token storage
@@ -99,6 +101,12 @@ Current intended values:
 - links company-created offers to `users.id`
 - keeps offers when the creator user is deleted by setting `created_by` to `NULL`
 
+`004_add_user_profile_fields.sql`
+
+- adds `first_name`
+- adds `last_name`
+- allows the application to display a user's first name without relying on frontend-only placeholders
+
 ### Development seed
 
 `database/seeds/seed_dev.sql` currently ensures the default roles exist and creates or updates a development admin account.
@@ -139,7 +147,7 @@ The following points may still change later:
 
 ## Evidence
 
-- schema migrations: `database/migrations/001_init.sql`, `database/migrations/002_add_offer_rich_fields.sql`, `database/migrations/003_add_offer_created_by.sql`
+- schema migrations: `database/migrations/001_init.sql`, `database/migrations/002_add_offer_rich_fields.sql`, `database/migrations/003_add_offer_created_by.sql`, `database/migrations/004_add_user_profile_fields.sql`
 - development seed: `database/seeds/seed_dev.sql`
 - role and user mapping: `backend/src/models/Role.model.js`, `backend/src/models/User.model.js`
 - offer mapping and persistence: `backend/src/models/Offer.model.js`
