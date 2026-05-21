@@ -19,6 +19,20 @@ function normalizeLocation(formattedPlaces, acceptRemote) {
   return "Not specified";
 }
 
+function extractOfferUrl(raw) {
+  return (
+    raw.publicUrl ||
+    raw.url ||
+    raw.applyUrl ||
+    raw.jobUrl ||
+    raw.link ||
+    raw.links?.public ||
+    raw.links?.apply ||
+    raw.links?.self ||
+    null
+  );
+}
+
 function normalizeOffer(raw) {
   const salary = normalizeSalary(raw.details?.salary);
 
@@ -26,6 +40,7 @@ function normalizeOffer(raw) {
     sourceId:           raw.id,
     source:             "welovedevs",
 
+    url:                extractOfferUrl(raw),
     title:              raw.title               ?? "No title",
     description:        raw.description || raw.rawDescription || raw.descriptionPreview || "",
     descriptionRaw:     raw.rawDescription      ?? null,

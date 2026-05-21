@@ -194,11 +194,22 @@ export const normalizeOffer = (offer) => {
     source: offer.source,
     url: (() => {
       const rawUrl = offer.url || offer.link || offer.originUrl;
-      if (!rawUrl) return null;
+      if (rawUrl) {
+        return rawUrl.startsWith('http://') || rawUrl.startsWith('https://')
+            ? rawUrl
+            : `https://${rawUrl}`;
+      }
 
-      return rawUrl.startsWith('http://') || rawUrl.startsWith('https://')
-          ? rawUrl
-          : `https://${rawUrl}`;
+      if (offer.source === 'welovedevs' && offer.title) {
+        const searchText = offer.company
+            ? `${offer.title} ${offer.company}`
+            : offer.title;
+
+        const encodedQuery = encodeURIComponent(searchText);
+
+        return `https://welovedevs.com/fr/app/jobs?query=${encodedQuery}`;
+      }
+      return null;
     })(),
   };
 };

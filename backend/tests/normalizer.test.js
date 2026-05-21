@@ -37,6 +37,7 @@ describe("offer normalizer", () => {
       status: "published",
       analytics: { visitsCount: 142, totalApplications: 18 },
       applicationStats: { allTime: { acceptanceRate: 0.4, replyTime: 3 } },
+      publicUrl: "https://welovedevs.com/app/en/job/senior-react-developer-abc123",
     };
 
     const result = normalizeOffer(fakeRaw);
@@ -46,6 +47,7 @@ describe("offer normalizer", () => {
     expect(result.title).toBe("Senior React Developer");
     expect(result.company).toBe("Acme Corp");
     expect(result.location).toBe("Paris, France");
+    expect(result.url).toBe("https://welovedevs.com/app/en/job/senior-react-developer-abc123");
     expect(result.salaryMin).toBe(50000);
     expect(result.salaryMax).toBe(70000);
     expect(result.skills).toEqual(["React", "TypeScript"]);
