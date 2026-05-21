@@ -151,6 +151,19 @@ The following points may still change later:
 - extra indexes for search and filtering performance
 - stricter constraints depending on final business rules
 
+## Database Dockerfile
+
+The `database/` directory is built into a custom PostgreSQL image that auto-runs migrations and seeds on first start:
+
+```dockerfile
+FROM postgres:16-alpine
+
+COPY migrations/ /docker-entrypoint-initdb.d/
+COPY seeds/ /docker-entrypoint-initdb.d/
+```
+
+Files placed in `/docker-entrypoint-initdb.d/` are executed in alphabetical order when the container initializes an empty data directory. This means all migration files run before the seed, provided the naming convention (`001_`, `002_`, …) is respected.
+
 ## Evidence
 
 - schema migrations: `database/migrations/001_init.sql`, `database/migrations/002_add_offer_rich_fields.sql`, `database/migrations/003_add_offer_created_by.sql`, `database/migrations/004_add_user_profile_fields.sql`, `database/migrations/005_add_user_birth_date.sql`

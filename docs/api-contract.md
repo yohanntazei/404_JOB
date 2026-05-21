@@ -462,7 +462,69 @@ Common status codes:
 - `429`: rate limit exceeded
 - `500`: unexpected server error
 
+## Admin Routes
+
+### GET `/api/admin/users`
+
+Admin-only route returning all registered users.
+
+Required role:
+
+- `admin`
+
+Success `200`:
+
+```json
+{
+  "data": [
+    {
+      "id": "uuid",
+      "email": "user@example.com",
+      "firstName": "Jane",
+      "lastName": "Doe",
+      "role": "user",
+      "createdAt": "2026-05-20T00:00:00.000Z"
+    }
+  ]
+}
+```
+
+### PATCH `/api/admin/users/:id/role`
+
+Admin-only route to update a user's role.
+
+Required role:
+
+- `admin`
+
+Body:
+
+```json
+{
+  "role": "company"
+}
+```
+
+Success `200`:
+
+```json
+{
+  "data": {
+    "id": "uuid",
+    "email": "user@example.com",
+    "role": "company"
+  }
+}
+```
+
+Errors:
+
+- `400` when the role is invalid
+- `404` when the user does not exist
+
 ## Local Test Commands
+
+Use these to test in local:
 
 Login with the seeded admin account:
 
@@ -493,4 +555,28 @@ curl -i -X POST http://localhost:3001/api/company/offers \
     "salaryMin": 55000,
     "description": "On cherche un dev React senior."
   }'
+```
+
+## Admin Setup Workflow
+
+Complete workflow to create an admin account from scratch and trigger the first ingestion:
+
+```bash
+# 1. Register a normal account
+curl -X POST http://localhost:3001/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"Password123!"}'
+
+# 2. Promote to admin directly in the database
+docker compose exec database psql -U git_hired -d git_hired -c \
+  "UPDATE users SET role_id = (SELECT id FROM roles WHERE name = 'admin') WHERE email = 'admin@example.com';"
+
+# 3. Login to get an access token
+curl -X POST http://localhost:3001/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"Password123!"}'
+
+# 4. Activate offer ingestion using the access token
+curl -X POST http://localhost:3001/api/ingest/welovedevs \
+  -H "Authorization: Bearer <accessToken>"
 ```
