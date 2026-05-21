@@ -75,6 +75,7 @@ Success `201`:
     "email": "user@example.com",
     "firstName": "Jane",
     "lastName": "Doe",
+    "birthDate": null,
     "role": "user",
     "createdAt": "2026-05-20T00:00:00.000Z"
   },
@@ -97,6 +98,84 @@ Body:
 ```
 
 Success `200` returns the same shape as register.
+
+### GET `/api/auth/me`
+
+Returns the authenticated user profile.
+
+Required role:
+
+- any authenticated user
+
+Success `200`:
+
+```json
+{
+  "user": {
+    "id": "uuid",
+    "email": "user@example.com",
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "birthDate": "1998-03-14",
+    "role": "user",
+    "createdAt": "2026-05-20T00:00:00.000Z"
+  }
+}
+```
+
+### PATCH `/api/auth/me`
+
+Updates the authenticated user profile.
+
+Body:
+
+```json
+{
+  "email": "user@example.com",
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "birthDate": "1998-03-14"
+}
+```
+
+Success `200` returns the updated user profile.
+
+### PATCH `/api/auth/password`
+
+Updates the authenticated user's password.
+
+Body:
+
+```json
+{
+  "currentPassword": "Password123!",
+  "newPassword": "NewPassword123!"
+}
+```
+
+Success:
+
+```txt
+204 No Content
+```
+
+### DELETE `/api/auth/me`
+
+Deletes the authenticated user's account after password confirmation.
+
+Body:
+
+```json
+{
+  "password": "Password123!"
+}
+```
+
+Success:
+
+```txt
+204 No Content
+```
 
 ### POST `/api/auth/refresh`
 

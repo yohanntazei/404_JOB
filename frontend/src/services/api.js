@@ -44,6 +44,10 @@ export const storeAuth = ({ user, accessToken, refreshToken }) => {
   if (refreshToken) localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
 };
 
+export const storeUser = (user) => {
+  if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+};
+
 export const clearAuth = () => {
   localStorage.removeItem(USER_KEY);
   localStorage.removeItem(ACCESS_TOKEN_KEY);
@@ -104,6 +108,26 @@ export const authApi = {
     request("/api/auth/logout", {
       method: "POST",
       body: { refreshToken },
+    }),
+
+  me: () => request("/api/auth/me"),
+
+  updateProfile: ({ email, firstName, lastName, birthDate }) =>
+    request("/api/auth/me", {
+      method: "PATCH",
+      body: { email, firstName, lastName, birthDate },
+    }),
+
+  updatePassword: ({ currentPassword, newPassword }) =>
+    request("/api/auth/password", {
+      method: "PATCH",
+      body: { currentPassword, newPassword },
+    }),
+
+  deleteAccount: ({ password }) =>
+    request("/api/auth/me", {
+      method: "DELETE",
+      body: { password },
     }),
 };
 

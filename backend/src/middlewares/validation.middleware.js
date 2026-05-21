@@ -1,5 +1,6 @@
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
 const validationError = (message) => {
   const error = new Error(message);
@@ -23,6 +24,24 @@ const normalizeOptionalName = (value, fieldName) => {
   }
 
   return trimmed || null;
+};
+
+const normalizeOptionalDate = (value, fieldName) => {
+  if (value === undefined || value === null || value === "") {
+    return null;
+  }
+
+  if (typeof value !== "string" || !datePattern.test(value)) {
+    throw validationError(`${fieldName} must use YYYY-MM-DD format.`);
+  }
+
+  const date = new Date(`${value}T00:00:00.000Z`);
+
+  if (Number.isNaN(date.getTime())) {
+    throw validationError(`${fieldName} must be a valid date.`);
+  }
+
+  return value;
 };
 
 const validateAuthCredentials = (req, res, next) => {
@@ -75,6 +94,56 @@ const validateRefreshToken = (req, res, next) => {
   return next();
 };
 
+const validateProfileUpdate = (req, res, next) => {
+  const { email, firstName, lastName, birthDate } = req.body;
+
+  if (!email) {
+    return next(validationError("Email is required."));
+  }
+
+  if (typeof email !== "string" || !emailPattern.test(email)) {
+    return next(validationError("Email format is invalid."));
+  }
+
+  try {
+    req.body.email = email.trim().toLowerCase();
+    req.body.firstName = normalizeOptionalName(firstName, "firstName");
+    req.body.lastName = normalizeOptionalName(lastName, "lastName");
+    req.body.birthDate = normalizeOptionalDate(birthDate, "birthDate");
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+};
+
+const validatePasswordUpdate = (req, res, next) => {
+  const { currentPassword, newPassword } = req.body;
+
+  if (!currentPassword || !newPassword) {
+    return next(validationError("Current password and new password are required."));
+  }
+
+  if (typeof currentPassword !== "string" || typeof newPassword !== "string") {
+    return next(validationError("Passwords must be strings."));
+  }
+
+  if (newPassword.length < 8) {
+    return next(validationError("New password must contain at least 8 characters."));
+  }
+
+  return next();
+};
+
+const validateAccountDeletion = (req, res, next) => {
+  const { password } = req.body;
+
+  if (!password || typeof password !== "string") {
+    return next(validationError("Password is required."));
+  }
+
+  return next();
+};
+
 const validateOfferQuery = (req, res, next) => {
   const { page, limit, salaryMin, salaryMax } = req.query;
   const numericFields = { page, limit, salaryMin, salaryMax };
@@ -108,6 +177,9 @@ module.exports = {
   validateAuthCredentials,
   validateLoginCredentials,
   validateRefreshToken,
+  validateProfileUpdate,
+  validatePasswordUpdate,
+  validateAccountDeletion,
   validateOfferQuery,
   validateUuidParam,
 };

@@ -36,6 +36,7 @@ Current intended values:
 - `email`: unique user email
 - `first_name`: optional user first name
 - `last_name`: optional user last name
+- `birth_date`: optional user birth date
 - `password_hash`: hashed password storage
 - `role_id`: foreign key to `roles.id`
 - `refresh_token_hash`: optional hashed refresh token storage
@@ -107,6 +108,11 @@ Current intended values:
 - adds `last_name`
 - allows the application to display a user's first name without relying on frontend-only placeholders
 
+`005_add_user_birth_date.sql`
+
+- adds `birth_date`
+- supports the editable profile modal without storing this value only in the browser
+
 ### Development seed
 
 `database/seeds/seed_dev.sql` currently ensures the default roles exist and creates or updates a development admin account.
@@ -147,7 +153,7 @@ The following points may still change later:
 
 ## Evidence
 
-- schema migrations: `database/migrations/001_init.sql`, `database/migrations/002_add_offer_rich_fields.sql`, `database/migrations/003_add_offer_created_by.sql`, `database/migrations/004_add_user_profile_fields.sql`
+- schema migrations: `database/migrations/001_init.sql`, `database/migrations/002_add_offer_rich_fields.sql`, `database/migrations/003_add_offer_created_by.sql`, `database/migrations/004_add_user_profile_fields.sql`, `database/migrations/005_add_user_birth_date.sql`
 - development seed: `database/seeds/seed_dev.sql`
 - role and user mapping: `backend/src/models/Role.model.js`, `backend/src/models/User.model.js`
 - offer mapping and persistence: `backend/src/models/Offer.model.js`

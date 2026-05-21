@@ -48,7 +48,7 @@ function AppContent() {
           <Route path="/404" element={<NotFound404 />} />
         </Routes>
       </Suspense>
-      <ProfileModal isOpen={isModalOpen} onClose={closeModal} />
+      {isModalOpen && <ProfileModal isOpen={isModalOpen} onClose={closeModal} />}
     </>
   );
 }

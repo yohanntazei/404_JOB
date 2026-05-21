@@ -1,5 +1,5 @@
 import { createContext, useState, useContext } from "react";
-import { clearAuth, getStoredAuth, storeAuth } from "../services/api";
+import { clearAuth, getStoredAuth, storeAuth, storeUser } from "../services/api";
 
 const AuthContext = createContext();
 
@@ -16,6 +16,11 @@ export const AuthProvider = ({ children }) => {
         setAuth({ user: null, accessToken: null, refreshToken: null });
     };
 
+    const updateUser = (user) => {
+        storeUser(user);
+        setAuth((current) => ({ ...current, user }));
+    };
+
     return (
         <AuthContext.Provider
             value={{
@@ -23,6 +28,7 @@ export const AuthProvider = ({ children }) => {
                 isAuthenticated: Boolean(auth.user && auth.accessToken),
                 login,
                 logout,
+                updateUser,
             }}
         >
             {children}

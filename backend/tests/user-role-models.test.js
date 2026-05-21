@@ -46,6 +46,7 @@ describe("User model", () => {
     email: "test@example.com",
     first_name: "Jane",
     last_name: "Doe",
+    birth_date: "1998-03-14",
     password_hash: "hashed-password",
     role_id: 1,
     role_name: "user",
@@ -68,6 +69,7 @@ describe("User model", () => {
       email: "test@example.com",
       firstName: "Jane",
       lastName: "Doe",
+      birthDate: "1998-03-14",
       passwordHash: "hashed-password",
       roleId: 1,
       role: "user",
@@ -114,5 +116,47 @@ describe("User model", () => {
       expect.stringContaining("UPDATE users"),
       ["user-id", "refresh-hash"]
     );
+  });
+
+  it("updates a user profile", async () => {
+    db.query
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: "user-id" }] })
+      .mockResolvedValueOnce({ rows: [{ ...userRow, email: "updated@example.com" }] });
+
+    const user = await User.updateProfile("user-id", {
+      email: "UPDATED@example.com",
+      firstName: "Jane",
+      lastName: "Doe",
+      birthDate: "1998-03-14",
+    });
+
+    expect(user.email).toBe("updated@example.com");
+    expect(db.query).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining("UPDATE users"),
+      ["user-id", "updated@example.com", "Jane", "Doe", "1998-03-14"]
+    );
+  });
+
+  it("updates a password hash and clears the refresh token", async () => {
+    db.query
+      .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: "user-id" }] })
+      .mockResolvedValueOnce({ rows: [{ ...userRow, password_hash: "new-hash" }] });
+
+    const user = await User.updatePasswordHash("user-id", "new-hash");
+
+    expect(user.passwordHash).toBe("new-hash");
+    expect(db.query).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining("refresh_token_hash = NULL"),
+      ["user-id", "new-hash"]
+    );
+  });
+
+  it("deletes a user by id", async () => {
+    db.query.mockResolvedValueOnce({ rowCount: 1 });
+
+    await expect(User.deleteById("user-id")).resolves.toBe(true);
+    expect(db.query).toHaveBeenCalledWith("DELETE FROM users WHERE id = $1", ["user-id"]);
   });
 });

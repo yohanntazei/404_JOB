@@ -10,6 +10,7 @@ const mapUser = (row) => {
     email: row.email,
     firstName: row.first_name,
     lastName: row.last_name,
+    birthDate: row.birth_date,
     passwordHash: row.password_hash,
     roleId: row.role_id,
     role: row.role_name,
@@ -25,6 +26,7 @@ const userSelect = `
     users.email,
     users.first_name,
     users.last_name,
+    users.birth_date,
     users.password_hash,
     users.role_id,
     roles.name AS role_name,
@@ -111,12 +113,56 @@ const updateRole = async (id, roleId) => {
   return findById(id);
 };
 
+const updateProfile = async (id, { email, firstName, lastName, birthDate }) => {
+  const result = await db.query(
+    `
+      UPDATE users
+      SET email = $2,
+          first_name = $3,
+          last_name = $4,
+          birth_date = $5,
+          updated_at = NOW()
+      WHERE id = $1
+      RETURNING id
+    `,
+    [id, email.toLowerCase(), firstName, lastName, birthDate]
+  );
+
+  if (result.rowCount === 0) return null;
+  return findById(id);
+};
+
+const updatePasswordHash = async (id, passwordHash) => {
+  const result = await db.query(
+    `
+      UPDATE users
+      SET password_hash = $2,
+          refresh_token_hash = NULL,
+          updated_at = NOW()
+      WHERE id = $1
+      RETURNING id
+    `,
+    [id, passwordHash]
+  );
+
+  if (result.rowCount === 0) return null;
+  return findById(id);
+};
+
+const deleteById = async (id) => {
+  const result = await db.query("DELETE FROM users WHERE id = $1", [id]);
+  return result.rowCount > 0;
+};
+
 module.exports = {
   create,
   findByEmail,
   findById,
   findAll,
   updateRole,
+  updateProfile,
+  updatePasswordHash,
+  deleteById,
   updateRefreshTokenHash,
   clearRefreshTokenHash,
 };

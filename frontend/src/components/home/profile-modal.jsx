@@ -1,13 +1,60 @@
 // components/profile-modal.jsx
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { authApi } from '../../services/api';
+
+const PREFERENCES_KEY = 'jobAggregatorProfilePreferences';
+
+const defaultPreferences = {
+    skills: [],
+    jobPrefs: [],
+};
+
+const readPreferences = () => {
+    try {
+        const stored = localStorage.getItem(PREFERENCES_KEY);
+        return stored ? { ...defaultPreferences, ...JSON.parse(stored) } : defaultPreferences;
+    } catch {
+        return defaultPreferences;
+    }
+};
+
+const getInitials = (user) => {
+    const first = user?.firstName?.trim()?.[0] || user?.email?.trim()?.[0] || 'U';
+    const last = user?.lastName?.trim()?.[0] || '';
+    return `${first}${last}`.toUpperCase();
+};
+
+const buildProfileForm = (user) => ({
+    firstName: user?.firstName || '',
+    lastName: user?.lastName || '',
+    birthDate: user?.birthDate ? user.birthDate.slice(0, 10) : '',
+});
+
+const buildAccountForm = (user) => ({
+    email: user?.email || '',
+    currentPassword: '',
+    newPassword: '',
+    deletePassword: '',
+});
 
 const ProfileModal = ({ isOpen, onClose }) => {
+    const navigate = useNavigate();
+    const { user, updateUser, logout } = useAuth();
     const [activeTab, setActiveTab] = useState('profile');
+    const [profileForm, setProfileForm] = useState(() => buildProfileForm(user));
+    const [accountForm, setAccountForm] = useState(() => buildAccountForm(user));
+    const [skills, setSkills] = useState(() => readPreferences().skills);
+    const [jobPrefs, setJobPrefs] = useState(() => readPreferences().jobPrefs);
+    const [status, setStatus] = useState({ type: null, message: null });
+    const [saving, setSaving] = useState(false);
 
-    const [skills, setSkills] = useState([]);
-    const [jobPrefs, setJobPrefs] = useState([]);
+    useEffect(() => {
+        if (!isOpen) return;
+        localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ skills, jobPrefs }));
+    }, [isOpen, skills, jobPrefs]);
 
     if (!isOpen) return null;
 
@@ -20,7 +67,115 @@ const ProfileModal = ({ isOpen, onClose }) => {
         },
         buttonPrimary: {
             padding: '10px 20px', backgroundColor: '#fff', color: '#000', border: 'none',
-            borderRadius: '8px', fontWeight: '600', cursor: 'pointer', marginTop: '10px'
+            borderRadius: '8px', fontWeight: '600', cursor: saving ? 'wait' : 'pointer', marginTop: '10px'
+        },
+        buttonSecondary: {
+            padding: '10px 20px', backgroundColor: 'transparent', color: '#FF8C00', border: '1px solid #FF8C00',
+            borderRadius: '8px', fontWeight: '600', cursor: saving ? 'wait' : 'pointer', marginTop: '10px'
+        },
+    };
+
+    const showStatus = (type, message) => {
+        setStatus({ type, message });
+    };
+
+    const updateProfileField = (field, value) => {
+        setProfileForm((current) => ({ ...current, [field]: value }));
+    };
+
+    const updateAccountField = (field, value) => {
+        setAccountForm((current) => ({ ...current, [field]: value }));
+    };
+
+    const syncUser = (nextUser) => {
+        updateUser(nextUser);
+        setProfileForm({
+            firstName: nextUser.firstName || '',
+            lastName: nextUser.lastName || '',
+            birthDate: nextUser.birthDate ? nextUser.birthDate.slice(0, 10) : '',
+        });
+        setAccountForm((current) => ({ ...current, email: nextUser.email || '' }));
+    };
+
+    const saveProfile = async (event) => {
+        event.preventDefault();
+        setSaving(true);
+        showStatus(null, null);
+
+        try {
+            const response = await authApi.updateProfile({
+                email: accountForm.email,
+                firstName: profileForm.firstName,
+                lastName: profileForm.lastName,
+                birthDate: profileForm.birthDate,
+            });
+
+            syncUser(response.user);
+            showStatus('success', 'Profile updated.');
+        } catch (error) {
+            showStatus('error', error.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const saveEmail = async (event) => {
+        event.preventDefault();
+        setSaving(true);
+        showStatus(null, null);
+
+        try {
+            const response = await authApi.updateProfile({
+                email: accountForm.email,
+                firstName: profileForm.firstName,
+                lastName: profileForm.lastName,
+                birthDate: profileForm.birthDate,
+            });
+
+            syncUser(response.user);
+            showStatus('success', 'Email updated.');
+        } catch (error) {
+            showStatus('error', error.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const updatePassword = async (event) => {
+        event.preventDefault();
+        setSaving(true);
+        showStatus(null, null);
+
+        try {
+            await authApi.updatePassword({
+                currentPassword: accountForm.currentPassword,
+                newPassword: accountForm.newPassword,
+            });
+
+            updateAccountField('currentPassword', '');
+            updateAccountField('newPassword', '');
+            showStatus('success', 'Password updated. Please log in again on your next session.');
+        } catch (error) {
+            showStatus('error', error.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const deleteAccount = async () => {
+        if (!window.confirm('This will permanently delete your account. Continue?')) return;
+
+        setSaving(true);
+        showStatus(null, null);
+
+        try {
+            await authApi.deleteAccount({ password: accountForm.deletePassword });
+            logout();
+            onClose();
+            navigate('/');
+        } catch (error) {
+            showStatus('error', error.message);
+            setSaving(false);
         }
     };
 
@@ -28,53 +183,61 @@ const ProfileModal = ({ isOpen, onClose }) => {
         const trimmed = value.trim();
         if (trimmed && !list.includes(trimmed)) {
             setList([...list, trimmed]);
+            showStatus('success', 'Preferences saved locally.');
         }
     };
 
     const removeTag = (list, setList, indexToRemove) => {
         setList(list.filter((_, index) => index !== indexToRemove));
+        showStatus('success', 'Preferences saved locally.');
     };
 
+    const statusNode = status.message ? (
+        <p style={{
+            color: status.type === 'error' ? '#f87171' : '#86efac',
+            fontSize: '14px',
+            margin: '0 0 18px',
+        }}>
+            {status.message}
+        </p>
+    ) : null;
+
     const renderContent = () => {
-
         switch (activeTab) {
-
             case 'profile':
                 return (
-                    <div style={{ animation: 'fadeIn 0.2s ease-out' }}>
+                    <form onSubmit={saveProfile} style={{ animation: 'fadeIn 0.2s ease-out' }}>
+                        <ProfileHeader user={user} />
+                        {statusNode}
 
-                        <h2 style={{ color: '#fff', marginBottom: '24px' }}>
-                            Profile
-                        </h2>
+                        <h2 style={{ color: '#fff', marginBottom: '24px' }}>Profile</h2>
                         <div className="resp-profile-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-
-                            {/* Profile */}
                             <div>
-                                <label style={styles.label}>First Name</label><input type="text" placeholder="First Name" style={styles.input} />
+                                <label style={styles.label}>First Name</label>
+                                <input type="text" value={profileForm.firstName} onChange={(event) => updateProfileField('firstName', event.target.value)} placeholder="First Name" style={styles.input} />
                             </div>
                             <div>
-                                <label style={styles.label}>Last Name</label><input type="text" placeholder="Last Name" style={styles.input} />
+                                <label style={styles.label}>Last Name</label>
+                                <input type="text" value={profileForm.lastName} onChange={(event) => updateProfileField('lastName', event.target.value)} placeholder="Last Name" style={styles.input} />
                             </div>
                         </div>
 
                         <label style={styles.label}>Date of birth</label>
-                        <input type="date" style={styles.input} />
+                        <input type="date" value={profileForm.birthDate} onChange={(event) => updateProfileField('birthDate', event.target.value)} style={styles.input} />
 
-                        <button style={styles.buttonPrimary}>Save</button>
-                    </div>
+                        <button type="submit" disabled={saving} style={styles.buttonPrimary}>Save profile</button>
+                    </form>
                 );
 
             case 'preferences':
                 return (
                     <div style={{ animation: 'fadeIn 0.2s ease-out' }}>
+                        <ProfileHeader user={user} />
+                        {statusNode}
 
-                        <h2 style={{ color: '#fff', marginBottom: '24px' }}>
-                            Preferences
-                        </h2>
+                        <h2 style={{ color: '#fff', marginBottom: '24px' }}>Preferences</h2>
 
-                        {/* Job preferences */}
                         <div style={{ marginBottom: '32px' }}>
-
                             <h3 style={{ color: '#fff', fontSize: '16px', marginBottom: '16px', borderBottom: '1px solid rgba(51, 51, 51)', paddingBottom: '8px' }}>
                                 Job preferences
                             </h3>
@@ -86,7 +249,6 @@ const ProfileModal = ({ isOpen, onClose }) => {
                             />
                         </div>
 
-                        {/* Skills */}
                         <div>
                             <h3 style={{ color: '#fff', fontSize: '16px', marginBottom: '16px', borderBottom: '1px solid rgba(51, 51, 51)', paddingBottom: '8px' }}>
                                 Skills
@@ -103,39 +265,50 @@ const ProfileModal = ({ isOpen, onClose }) => {
 
             case 'account':
                 return (
-                    <div style={{ animation: 'fadeIn 0.2s ease-out', display: 'flex', flexDirection: 'column', height: '100%' }}>
-                        {/* Account */}
-                        <h2 style={{ color: '#fff', marginBottom: '24px' }}>
-                            Account
-                        </h2>
+                    <div style={{ animation: 'fadeIn 0.2s ease-out', display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
+                        <ProfileHeader user={user} />
+                        {statusNode}
 
-                        <label style={styles.label}>Email Adress</label>
-                        <input type="email" placeholder="idriss@404job.com" style={styles.input} />
+                        <h2 style={{ color: '#fff', marginBottom: '24px' }}>Account</h2>
 
-                        <label style={styles.label}>Security</label>
+                        <form onSubmit={saveEmail}>
+                            <label style={styles.label}>Email Address</label>
+                            <input type="email" value={accountForm.email} onChange={(event) => updateAccountField('email', event.target.value)} placeholder="you@404job.com" style={styles.input} />
+                            <button type="submit" disabled={saving} style={styles.buttonPrimary}>Save email</button>
+                        </form>
 
-                        <Link to="/reset-password">
-                            <button style={{ ...styles.input, width: 'fit-content', backgroundColor: 'transparent', borderColor: '#FF8C00', color: '#FF8C00', cursor: 'pointer' }}>
-                                Reset Password
-                            </button>
-                        </Link>
+                        <form onSubmit={updatePassword} style={{ marginTop: '32px' }}>
+                            <h3 style={{ color: '#fff', fontSize: '16px', marginBottom: '16px', borderBottom: '1px solid rgba(51, 51, 51)', paddingBottom: '8px' }}>
+                                Security
+                            </h3>
+                            <label style={styles.label}>Current password</label>
+                            <input type="password" value={accountForm.currentPassword} onChange={(event) => updateAccountField('currentPassword', event.target.value)} placeholder="Current password" style={styles.input} />
 
-                        <div style={{ marginTop: 'auto', padding: '20px', borderTop: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                            <label style={styles.label}>New password</label>
+                            <input type="password" value={accountForm.newPassword} onChange={(event) => updateAccountField('newPassword', event.target.value)} placeholder="At least 8 characters" style={styles.input} />
 
-                            <button style={{ padding: '10px 20px', backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: 'pointer', marginTop: '10px' }}>
+                            <button type="submit" disabled={saving} style={styles.buttonSecondary}>Update password</button>
+                        </form>
+
+                        <div style={{ marginTop: 'auto', paddingTop: '28px', borderTop: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                            <label style={styles.label}>Confirm password before deleting</label>
+                            <input type="password" value={accountForm.deletePassword} onChange={(event) => updateAccountField('deletePassword', event.target.value)} placeholder="Password" style={styles.input} />
+
+                            <button type="button" disabled={saving || !accountForm.deletePassword} onClick={deleteAccount} style={{ padding: '10px 20px', backgroundColor: '#ef4444', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '600', cursor: saving || !accountForm.deletePassword ? 'not-allowed' : 'pointer', marginTop: '10px', opacity: saving || !accountForm.deletePassword ? 0.6 : 1 }}>
                                 Delete Account
                             </button>
                         </div>
                     </div>
                 );
-            default: return null;
+
+            default:
+                return null;
         }
     };
 
     return createPortal(
         <div style={overlayStyle} onClick={onClose}>
             <div className="resp-modal-container" style={modalContainerStyle} onClick={(e) => e.stopPropagation()}>
-
                 <div className="resp-modal-sidebar" style={sidebarStyle}>
                     <h1 className="resp-sidebar-title" style={sidebarTitleStyle}>Settings</h1>
 
@@ -152,13 +325,10 @@ const ProfileModal = ({ isOpen, onClose }) => {
                     >
                         Close
                     </button>
-
                 </div>
 
                 <div className="resp-modal-content" style={contentAreaStyle}>
-
                     <div className="resp-modal-inner" style={innerContentStyle}>{renderContent()}</div>
-
                 </div>
             </div>
 
@@ -168,13 +338,26 @@ const ProfileModal = ({ isOpen, onClose }) => {
     );
 };
 
+const ProfileHeader = ({ user }) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '28px' }}>
+        <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: '#FF8C00', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>
+            {getInitials(user)}
+        </div>
+        <div>
+            <p style={{ margin: 0, color: '#fff', fontWeight: 700 }}>
+                {[user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || 'User profile'}
+            </p>
+            <p style={{ margin: '4px 0 0', color: '#94a3b8', fontSize: '13px' }}>{user?.email}</p>
+        </div>
+    </div>
+);
 
 const TagInput = ({ tags, onAdd, onRemove, placeholder }) => {
     const [val, setVal] = useState('');
 
-    const handleKeyDown = (e) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
+    const handleKeyDown = (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
             onAdd(val);
             setVal('');
         }
@@ -184,16 +367,16 @@ const TagInput = ({ tags, onAdd, onRemove, placeholder }) => {
         <div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
                 {tags.map((tag, index) => (
-                    <div key={index} style={tagStyle}>
+                    <div key={tag} style={tagStyle}>
                         {tag}
-                        <span onClick={() => onRemove(index)} style={removeBtnStyle}>&times;</span>
+                        <button type="button" onClick={() => onRemove(index)} style={removeBtnStyle} aria-label={`Remove ${tag}`}>&times;</button>
                     </div>
                 ))}
             </div>
             <input
                 type="text"
                 value={val}
-                onChange={(e) => setVal(e.target.value)}
+                onChange={(event) => setVal(event.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={placeholder}
                 style={tagInputStyle}
@@ -202,14 +385,14 @@ const TagInput = ({ tags, onAdd, onRemove, placeholder }) => {
     );
 };
 
-// Styles
 const tagStyle = {
     background: 'transparent', color: '#FF8C00', padding: '0.28rem 0.85rem', borderRadius: '9999px',
     fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '8px', border: '1px solid #FF9F17'
 };
 
 const removeBtnStyle = {
-    cursor: 'pointer', fontSize: '16px', fontWeight: '600', color: '#fff'
+    cursor: 'pointer', fontSize: '16px', fontWeight: '600', color: '#fff', background: 'transparent',
+    border: 'none', padding: 0, lineHeight: 1
 };
 
 const tagInputStyle = {
@@ -236,17 +419,16 @@ const sidebarTitleStyle = {
 const contentAreaStyle = {
     flexGrow: 1, padding: '12px'
 };
+
 const innerContentStyle = {
     width: '100%', height: '100%', backgroundColor: '#141414', borderRadius: '16px', padding: '40px', boxSizing: 'border-box', overflowY: 'auto'
 };
 
 const SidebarItem = ({ label, active, onClick, icon, circle }) => (
-    <div onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', cursor: 'pointer', backgroundColor: active ? '#000' : 'transparent', color: active ? '#fff' : '#94a3b8' }}>
-
+    <button type="button" onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderRadius: '12px', cursor: 'pointer', backgroundColor: active ? '#000' : 'transparent', color: active ? '#fff' : '#94a3b8', border: 'none', fontFamily: 'inherit', textAlign: 'left' }}>
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}{circle}</svg>
         <span style={{ fontSize: '16px', fontWeight: active ? '600' : '500' }}>{label}</span>
-
-    </div>
+    </button>
 );
 
 export default ProfileModal;

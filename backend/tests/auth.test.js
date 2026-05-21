@@ -2,6 +2,9 @@ jest.mock("../src/models/User.model", () => ({
   create: jest.fn(),
   findByEmail: jest.fn(),
   findById: jest.fn(),
+  updateProfile: jest.fn(),
+  updatePasswordHash: jest.fn(),
+  deleteById: jest.fn(),
   updateRefreshTokenHash: jest.fn(),
   clearRefreshTokenHash: jest.fn(),
 }));
@@ -20,6 +23,7 @@ const bcrypt = require("bcryptjs");
 const app = require("../src/app");
 const User = require("../src/models/User.model");
 const Role = require("../src/models/Role.model");
+const { signAccessToken } = require("../src/services/token.service");
 
 describe("auth routes", () => {
   const user = {
@@ -27,6 +31,7 @@ describe("auth routes", () => {
     email: "user@example.com",
     firstName: "Jane",
     lastName: "Doe",
+    birthDate: "1998-03-14",
     passwordHash: "hashed-password",
     roleId: 1,
     role: "user",
@@ -65,6 +70,7 @@ describe("auth routes", () => {
       email: "user@example.com",
       firstName: "Jane",
       lastName: "Doe",
+      birthDate: "1998-03-14",
       role: "user",
       createdAt: user.createdAt.toISOString(),
     });
@@ -77,6 +83,92 @@ describe("auth routes", () => {
       firstName: "Jane",
       lastName: "Doe",
     });
+  });
+
+  it("returns the current authenticated user", async () => {
+    const accessToken = signAccessToken(user);
+    User.findById.mockResolvedValueOnce(user);
+
+    const response = await request(app)
+      .get("/api/auth/me")
+      .set("Authorization", `Bearer ${accessToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.user.email).toBe("user@example.com");
+    expect(response.body.user.firstName).toBe("Jane");
+    expect(response.body.user.lastName).toBe("Doe");
+  });
+
+  it("updates the authenticated user profile", async () => {
+    const accessToken = signAccessToken(user);
+    const updatedUser = {
+      ...user,
+      email: "updated@example.com",
+      firstName: "Janet",
+      birthDate: "1999-04-20",
+    };
+
+    User.findByEmail.mockResolvedValueOnce(null);
+    User.updateProfile.mockResolvedValueOnce(updatedUser);
+
+    const response = await request(app)
+      .patch("/api/auth/me")
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        email: "updated@example.com",
+        firstName: "Janet",
+        lastName: "Doe",
+        birthDate: "1999-04-20",
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body.user.email).toBe("updated@example.com");
+    expect(response.body.user.firstName).toBe("Janet");
+    expect(User.updateProfile).toHaveBeenCalledWith("user-id", {
+      email: "updated@example.com",
+      firstName: "Janet",
+      lastName: "Doe",
+      birthDate: "1999-04-20",
+    });
+  });
+
+  it("updates the authenticated user password", async () => {
+    const accessToken = signAccessToken(user);
+
+    User.findById.mockResolvedValueOnce(user);
+    bcrypt.compare.mockResolvedValueOnce(true);
+    bcrypt.hash.mockResolvedValueOnce("new-hashed-password");
+    User.updatePasswordHash.mockResolvedValueOnce({
+      ...user,
+      passwordHash: "new-hashed-password",
+    });
+
+    const response = await request(app)
+      .patch("/api/auth/password")
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        currentPassword: "Password123!",
+        newPassword: "NewPassword123!",
+      });
+
+    expect(response.status).toBe(204);
+    expect(User.updatePasswordHash).toHaveBeenCalledWith("user-id", "new-hashed-password");
+  });
+
+  it("deletes the authenticated user account", async () => {
+    const accessToken = signAccessToken(user);
+
+    User.findById.mockResolvedValueOnce(user);
+    bcrypt.compare.mockResolvedValueOnce(true);
+    User.deleteById.mockResolvedValueOnce(true);
+
+    const response = await request(app)
+      .delete("/api/auth/me")
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({ password: "Password123!" });
+
+    expect(response.status).toBe(204);
+    expect(User.deleteById).toHaveBeenCalledWith("user-id");
   });
 
   it("rejects register when email already exists", async () => {

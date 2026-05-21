@@ -4,11 +4,12 @@ const Role = require("../models/Role.model");
 const listUsers = async (req, res, next) => {
   try {
     const users = await User.findAll();
-    const safe = users.map(({ id, email, firstName, lastName, role, createdAt, updatedAt }) => ({
+    const safe = users.map(({ id, email, firstName, lastName, birthDate, role, createdAt, updatedAt }) => ({
       id,
       email,
       firstName,
       lastName,
+      birthDate,
       role,
       createdAt,
       updatedAt,
