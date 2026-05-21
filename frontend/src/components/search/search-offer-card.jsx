@@ -1,6 +1,15 @@
 // components/search-offer-card.jsx
 import { Link } from 'react-router-dom';
 
+const stripMarkdown = (text) => {
+    if (!text) return '';
+    return text
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/[#*_`>~]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+};
+
 
 
 const OfferCard = ({ offer }) => {
@@ -22,8 +31,9 @@ const OfferCard = ({ offer }) => {
         companyLogo,
     } = offer;
 
-    const descriptionPreview = description
-        ? description.slice(0, 150) + (description.length > 150 ? '...' : '')
+    const cleanDescription = stripMarkdown(description);
+    const descriptionPreview = cleanDescription
+        ? cleanDescription.slice(0, 150) + (cleanDescription.length > 150 ? '...' : '')
         : '';
 
     return (

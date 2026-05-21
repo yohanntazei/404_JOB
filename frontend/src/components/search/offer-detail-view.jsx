@@ -1,4 +1,5 @@
 // components/offer-detail-view.jsx
+import ReactMarkdown from 'react-markdown';
 
 const OfferDetailView = ({ offer }) => {
 
@@ -49,7 +50,9 @@ const OfferDetailView = ({ offer }) => {
 
             <section style={sectionStyle}>
                 <h2 style={sectionTitleStyle}>Description</h2>
-                <p style={descriptionStyle}>{description}</p>
+                <div style={descriptionStyle}>
+                    <ReactMarkdown>{/[.!?»"']$/.test(description?.trim()) ? description : description + '...'}</ReactMarkdown>
+                </div>
             </section>
 
             {skills && skills.length > 0 && (

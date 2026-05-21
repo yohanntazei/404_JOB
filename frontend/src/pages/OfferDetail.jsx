@@ -31,7 +31,7 @@ const OfferDetail = () => {
           try {
             const recommendationResult = await offersApi.recommendations(id);
             if (!cancelled) {
-              setRecommendations((recommendationResult.data || []).map(normalizeOffer));
+              setRecommendations((recommendationResult.data || []).map(item => normalizeOffer(item.offer || item)));
             }
           } catch {
             if (!cancelled) setRecommendations([]);
