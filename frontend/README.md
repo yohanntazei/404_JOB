@@ -14,75 +14,75 @@ Design and deliver a job and internship aggregation platform that collects exter
 
 ```
 .
-├── Dockerfile
-├── README.md
-├── eslint.config.js
-├── index.html
-├── package.json
-├── vite.config.js
-├── docs/
-│   ├── 00_Accessibility/
-│   ├── 01_Research/
-│   ├── 02_Personas/
-│   ├── 03_User-Journey/
-│   ├── 04_Wireframes/
-│   ├── 05_Mockups/
-│   ├── 06_FeedBack/
-│   ├── 07_Prioritization/
-│   └── 08_Pitch/
+├── Dockerfile                                                  # Docker configuration file
+├── README.md                                                   # Main Frontend Documentation
+├── eslint.config.js                                            # Linter configuration file
+├── index.html                                                  # Main HTML entry point
+├── package.json                                                # Project dependencies, metadata, scripts
+├── vite.config.js                                              # Vite configuration file
+├── docs/                                                       # UI/UX, product research, and design documentation
+│   ├── 00_Accessibility/                                 # Accessibility audits
+│   ├── 01_Research/                                      # User research, benchmarks
+│   ├── 02_Personas/                                      # Target User
+│   ├── 03_User-Journey/                                  # User Journey
+│   ├── 04_Wireframes/                                    # Wireframes
+│   ├── 05_Mockups/                                       # Mockups
+│   ├── 06_FeedBack/                                      # User testing feedback
+│   ├── 07_Prioritization/                                # Features priritization
+│   └── 08_Pitch/                                         # Presentation slides/.pdf
 │   
-├── public/
+├── public/                                                     # Static assets
 │
-└── src
-    ├── App.css
-    ├── App.jsx
-    ├── index.css
-    ├── main.jsx
-    ├── assets/
-    ├── components/
-    │   ├── admin/
-    │   │   ├── admin-stats.jsx
-    │   │   ├── offer-modal.jsx
-    │   │   ├── offer-table.jsx
-    │   │   └── user-table.jsx
-    │   ├── dashboard/
-    │   │   ├── card-label.jsx
-    │   │   ├── contract-badges.jsx
-    │   │   └── salary-chart.jsx
-    │   ├── home/
-    │   │   ├── carousel.jsx
-    │   │   ├── cta.jsx
-    │   │   ├── footer.jsx
-    │   │   ├── navbar.jsx
-    │   │   ├── profile-modal.jsx
-    │   │   └── selector.jsx
-    │   └── search/
-    │       ├── date-range-dropdown.jsx
-    │       ├── offer-detail-view.jsx
-    │       ├── search-bar.jsx
-    │       ├── search-filter-bar.jsx
-    │       └── search-offer-card.jsx
-    ├── context/
-    │   ├── AuthContext.jsx
-    │   └── ThemeContext.jsx
-    ├── pages/
-    │   ├── Admin.jsx
-    │   ├── Blog.jsx
-    │   ├── Dashboard.jsx
-    │   ├── Entreprises.jsx
-    │   ├── Home.jsx
-    │   ├── Login.jsx
-    │   ├── NotFound.jsx
-    │   ├── OfferDetail.jsx
-    │   ├── Register.jsx
-    │   ├── Search.jsx
-    │   ├── admin.css
-    │   ├── blog.css
-    │   ├── dashboard.css
-    │   ├── home.css
-    │   └── search.css
-    └── services
-        └── api.js
+└── src/                                                        # Core source code of the React App
+    ├── App.css                                                 # Global app styles
+    ├── App.jsx                                                 # Root component handling layout wrapping and React Router setup
+    ├── index.css                                               # CSS Custom (variables)
+    ├── main.jsx                                                # JavaScript entry point  
+    ├── assets/                                                 # Local media assets
+    ├── components/                                             # Reusable React components organized by modules
+    │   ├── admin/                                        # Admin-specific components
+    │   │   ├── admin-stats.jsx                     # Global Admiin metrics
+    │   │   ├── offer-modal.jsx                     # Modal window for offer
+    │   │   ├── offer-table.jsx                     # Data table for offers
+    │   │   └── user-table.jsx                      # Data table for users
+    │   ├── dashboard/                                    # Dashboard-specific components
+    │   │   ├── card-label.jsx                      # Dynamic card for data visualisation and kpis
+    │   │   ├── contract-badges.jsx                 # Badges for contract types
+    │   │   └── salary-chart.jsx                    # Data visualisation for salary chart
+    │   ├── home/                                         # Home-specific components
+    │   │   ├── carousel.jsx                        # Carousel
+    │   │   ├── cta.jsx                             # CTA
+    │   │   ├── footer.jsx                          # Footer
+    │   │   ├── navbar.jsx                          # Navigation Bar
+    │   │   ├── profile-modal.jsx                   # Profile Modal window
+    │   │   └── selector.jsx                        # Selector
+    │   └── search/                                       # Search-specific components
+    │       ├── date-range-dropdown.jsx                   # Date range selector
+    │       ├── offer-detail-view.jsx                     # Offer detail view 
+    │       ├── search-bar.jsx                            # Search bar for offers query
+    │       ├── search-filter-bar.jsx                     # Filters bar/modal to apply filters
+    │       └── search-offer-card.jsx                     # Card components for offers
+    ├── context/                                                # Global State Management architecture
+    │   ├── AuthContext.jsx                               # Authentification state
+    │   └── ThemeContext.jsx                              # Theme Management (dark/light)
+    ├── pages/                                                  # Main view containers 
+    │   ├── Admin.jsx                                     # Admin Page
+    │   ├── Blog.jsx                                      # Blog Page
+    │   ├── Dashboard.jsx                                 # Dashboard Page
+    │   ├── Entreprises.jsx                               # Entreprises Page
+    │   ├── Home.jsx                                      # Landing Page
+    │   ├── Login.jsx                                     # Login Page
+    │   ├── NotFound.jsx                                  # 404
+    │   ├── OfferDetail.jsx                               # Offer Detail Page
+    │   ├── Register.jsx                                  # Register Page
+    │   ├── Search.jsx                                    # Search Page
+    │   ├── admin.css                                     # Admin CSS & Responsivness
+    │   ├── blog.css                                      # Blog CSS & Responsivness
+    │   ├── dashboard.css                                 # Dashboard CSS & Responsivness
+    │   ├── home.css                                      # Home CSS & Responsivness
+    │   └── search.css                                    # Search CSS & Responsivness
+    └── services/                                               # Data fetching abstractions and API client layer
+        └── api.js                                              # Centralized HTTP request, data normalizers, auth endpoints
 ```
 
 ---
