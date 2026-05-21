@@ -44,6 +44,8 @@ describe("User model", () => {
   const userRow = {
     id: "user-id",
     email: "test@example.com",
+    first_name: "Jane",
+    last_name: "Doe",
     password_hash: "hashed-password",
     role_id: 1,
     role_name: "user",
@@ -64,6 +66,8 @@ describe("User model", () => {
     expect(user).toEqual({
       id: "user-id",
       email: "test@example.com",
+      firstName: "Jane",
+      lastName: "Doe",
       passwordHash: "hashed-password",
       roleId: 1,
       role: "user",
@@ -85,13 +89,15 @@ describe("User model", () => {
       email: "TEST@example.com",
       passwordHash: "hashed-password",
       roleId: 1,
+      firstName: "Jane",
+      lastName: "Doe",
     });
 
     expect(user.email).toBe("test@example.com");
     expect(db.query).toHaveBeenNthCalledWith(
       1,
       expect.stringContaining("INSERT INTO users"),
-      ["test@example.com", "hashed-password", 1]
+      ["test@example.com", "hashed-password", 1, "Jane", "Doe"]
     );
   });
 

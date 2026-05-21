@@ -25,6 +25,8 @@ describe("auth routes", () => {
   const user = {
     id: "user-id",
     email: "user@example.com",
+    firstName: "Jane",
+    lastName: "Doe",
     passwordHash: "hashed-password",
     roleId: 1,
     role: "user",
@@ -50,12 +52,19 @@ describe("auth routes", () => {
 
     const response = await request(app)
       .post("/api/auth/register")
-      .send({ email: "user@example.com", password: "Password123!" });
+      .send({
+        email: "user@example.com",
+        password: "Password123!",
+        firstName: "Jane",
+        lastName: "Doe",
+      });
 
     expect(response.status).toBe(201);
     expect(response.body.user).toEqual({
       id: "user-id",
       email: "user@example.com",
+      firstName: "Jane",
+      lastName: "Doe",
       role: "user",
       createdAt: user.createdAt.toISOString(),
     });
@@ -65,6 +74,8 @@ describe("auth routes", () => {
       email: "user@example.com",
       passwordHash: "hashed-password",
       roleId: 1,
+      firstName: "Jane",
+      lastName: "Doe",
     });
   });
 

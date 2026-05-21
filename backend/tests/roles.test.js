@@ -1,5 +1,10 @@
+jest.mock("../src/models/Offer.model", () => ({
+  findAllForStats: jest.fn(),
+}));
+
 const request = require("supertest");
 const app = require("../src/app");
+const Offer = require("../src/models/Offer.model");
 const { signAccessToken, signRefreshToken } = require("../src/services/token.service");
 
 describe("role protected routes", () => {
@@ -21,8 +26,12 @@ describe("role protected routes", () => {
     role: "company",
   };
 
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
   it("rejects admin routes without a token", async () => {
-    const response = await request(app).get("/api/admin/stats");
+    const response = await request(app).get("/api/stats");
 
     expect(response.status).toBe(401);
     expect(response.body.error).toMatch(/missing bearer token/i);
@@ -32,7 +41,7 @@ describe("role protected routes", () => {
     const accessToken = signAccessToken(user);
 
     const response = await request(app)
-      .get("/api/admin/stats")
+      .get("/api/stats")
       .set("Authorization", `Bearer ${accessToken}`);
 
     expect(response.status).toBe(403);
@@ -43,7 +52,7 @@ describe("role protected routes", () => {
     const accessToken = signAccessToken(company);
 
     const response = await request(app)
-      .get("/api/admin/stats")
+      .get("/api/stats")
       .set("Authorization", `Bearer ${accessToken}`);
 
     expect(response.status).toBe(403);
@@ -52,20 +61,21 @@ describe("role protected routes", () => {
 
   it("lets an admin reach the protected handler", async () => {
     const accessToken = signAccessToken(admin);
+    Offer.findAllForStats.mockResolvedValueOnce([]);
 
     const response = await request(app)
-      .get("/api/admin/stats")
+      .get("/api/stats")
       .set("Authorization", `Bearer ${accessToken}`);
 
-    expect(response.status).toBe(501);
-    expect(response.body.error).toMatch(/not implemented/i);
+    expect(response.status).toBe(200);
+    expect(response.body.data.totalOffers).toBe(0);
   });
 
   it("rejects refresh tokens on access-token protected routes", async () => {
     const refreshToken = signRefreshToken(admin);
 
     const response = await request(app)
-      .get("/api/admin/stats")
+      .get("/api/stats")
       .set("Authorization", `Bearer ${refreshToken}`);
 
     expect(response.status).toBe(401);
