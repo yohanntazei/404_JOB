@@ -82,7 +82,7 @@ const OfferCard = ({ offer }) => {
 
                     <div className="offer-card-details" style={detailsStyle}>
                         {contractType && <span className="offer-card-contract" style={tagStyle}>{contractType}</span>}
-                        {location && <span className="offer-card-location" style={tagStyle}>{location}</span>}
+                        {location && <span className="offer-card-location" style={locationTagStyle}>{location}</span>}
                         {remoteType && <span className="offer-card-remote" style={tagStyle}>{remoteType}</span>}
                         {companyType && <span className="offer-card-company-type" style={tagStyle}>{companyType}</span>}
                         {(experience !== undefined && experience !== null) && (
@@ -215,6 +215,17 @@ const skillsStyle = {
     display: 'flex',
     flexWrap: 'wrap',
     gap: '6px',
+};
+
+const locationTagStyle = {
+    background: 'transparent',
+    border: '1px solid #38BDF8',
+    color: '#0284C7',
+    padding: '0.28rem 0.85rem',
+    borderRadius: '9999px',
+    fontSize: '0.78rem',
+    fontFamily: "'DM Sans', sans-serif",
+    cursor: 'pointer', transition: 'all 0.2s'
 };
 
 const skillTagStyle = {

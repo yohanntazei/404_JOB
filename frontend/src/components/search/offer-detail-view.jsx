@@ -37,7 +37,7 @@ const OfferDetailView = ({ offer }) => {
                     <p style={companyStyle}>{company}</p>
                     <div style={metaRowStyle}>
                         {contractType && <span style={tagStyle}>{contractType}</span>}
-                        {location && <span style={tagStyle}>{location}</span>}
+                        {location && <span style={locationTagStyle}>{location}</span>}
                         {salary && <span style={tagStyle}>{salary}</span>}
                         {remoteType && <span style={tagStyle}>{remoteType}</span>}
                         {experience !== undefined && (
@@ -193,6 +193,18 @@ const skillsContainerStyle = {
     display: 'flex',
     flexWrap: 'wrap',
     gap: '8px',
+};
+
+const locationTagStyle = {
+    background: 'transparent',
+    border: '1px solid #38BDF8',
+    color: '#0284C7',
+    padding: '0.28rem 0.85rem',
+    borderRadius: '9999px',
+    fontSize: '0.78rem',
+    fontFamily: "'DM Sans', sans-serif",
+    fontWeight: 500,
+    cursor: 'pointer', transition: 'all 0.2s'
 };
 
 const skillTagStyle = {
