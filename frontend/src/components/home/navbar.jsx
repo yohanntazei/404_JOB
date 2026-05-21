@@ -142,6 +142,10 @@ const NavBar = () => {
                         {/* -> Avatar(account) + dropdown */}
                         <div
                             onClick={() => setDropdownOpen(!dropdownOpen)} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            {/* Username */}
+                            <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text)' }}>
+                                {user.firstName || user.email.split('@')[0]}
+                            </span>
                             {/* Avatar */}
                             <img src="https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=Luis" alt="Avatar" width={32} height={32} style={{ borderRadius: '50%' }} />
                         </div>
