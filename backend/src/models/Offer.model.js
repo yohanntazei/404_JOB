@@ -171,9 +171,9 @@ const mapOfferForRecommendation = (row) => ({
   company: row.company,
   location: row.location,
   contractTypes: row.contract_type ? [row.contract_type] : [],
-  remote: null,
+  remote: row.remote ?? null,
   descriptionRaw: row.description || "",
-  skills: [],
+  skills: row.skills ?? [],
 });
 
 const findAllForStats = async () => {
@@ -208,7 +208,9 @@ const findAllForRecommendations = async () => {
         company,
         location,
         contract_type,
-        description
+        description,
+        skills,
+        remote
       FROM offers
       ORDER BY created_at DESC
     `

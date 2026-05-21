@@ -1,6 +1,7 @@
 const { pipeline } = require("@xenova/transformers");
 
 let embedder = null;
+const embeddingCache = new Map();
 
 async function loadModel() {
 
@@ -19,13 +20,21 @@ async function loadModel() {
 }
 
 
-async function getEmbedding(text) {
+async function getEmbedding(text, cacheKey) {
+
+  if (cacheKey && embeddingCache.has(cacheKey)) {
+    return embeddingCache.get(cacheKey);
+  }
 
   const model = await loadModel();
 
   const result = await model(text, { pooling: "mean", normalize: true });
 
-  return Array.from(result.data);
+  const embedding = Array.from(result.data);
+
+  if (cacheKey) embeddingCache.set(cacheKey, embedding);
+
+  return embedding;
 }
 
 function cosineSimilarity(embeddingA, embeddingB) {
@@ -93,7 +102,7 @@ async function getRecommendations(targetOffer, allOffers, numberOfResults) {
   console.log("[AI] Generating recommendations for : " + targetOffer.title);
 
   const targetText = buildOfferText(targetOffer);
-  const targetEmbedding = await getEmbedding(targetText);
+  const targetEmbedding = await getEmbedding(targetText, targetOffer.sourceId);
 
   const scoredOffers = [];
 
@@ -105,7 +114,7 @@ async function getRecommendations(targetOffer, allOffers, numberOfResults) {
     }
 
     const offerText = buildOfferText(offer);
-    const offerEmbedding = await getEmbedding(offerText);
+    const offerEmbedding = await getEmbedding(offerText, offer.sourceId);
 
     const score = cosineSimilarity(targetEmbedding, offerEmbedding);
 
@@ -134,4 +143,4 @@ async function getRecommendations(targetOffer, allOffers, numberOfResults) {
 }
 
 
-module.exports = { getRecommendations };
+module.exports = { getRecommendations, loadModel };

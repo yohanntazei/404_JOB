@@ -13,23 +13,45 @@ function sleep(ms) {
   });
 }
 
-async function fetchPage(page) {
+async function fetchPage(page, retries = 3) {
   const url = BASE_URL + "/v1?page=" + page + "&size=" + PAGE_SIZE;
   const apiKey = getApiKey();
 
   console.log("[WLD] Fetching URL : " + url);
 
-  const response = await fetch(url, {
-    headers: {
-      "X-API-KEY": apiKey,
-      "Content-Type": "application/json",
-    },
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+
+  let response;
+  try {
+    response = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        "X-API-KEY": apiKey,
+        "Content-Type": "application/json",
+      },
+    });
+  } catch (err) {
+    clearTimeout(timeout);
+    if (err.name === "AbortError") {
+      if (retries > 0) {
+        console.warn("[WLD] Request timed out on page " + page + ". Retrying (" + retries + " left)...");
+        await sleep(3000);
+        return fetchPage(page, retries - 1);
+      }
+      throw new Error("[WLD] Page " + page + " timed out after 3 retries.");
+    }
+    throw err;
+  }
+  clearTimeout(timeout);
 
   if (response.status === 429) {
-    console.warn("[WLD] Rate limit hit. Waiting 2 seconds before retrying...");
-    await sleep(2000);
-    return fetchPage(page);
+    if (retries > 0) {
+      console.warn("[WLD] Rate limit hit. Waiting 3 seconds before retrying (" + retries + " left)...");
+      await sleep(3000);
+      return fetchPage(page, retries - 1);
+    }
+    throw new Error("[WLD] Rate limit on page " + page + " after 3 retries.");
   }
 
   if (response.status === 403) {

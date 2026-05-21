@@ -27,7 +27,7 @@ function normalizeOffer(raw) {
     source:             "welovedevs",
 
     title:              raw.title               ?? "No title",
-    description:        raw.description         ?? "",
+    description:        raw.description || raw.rawDescription || raw.descriptionPreview || "",
     descriptionRaw:     raw.rawDescription      ?? null,
     descriptionPreview: raw.descriptionPreview  ?? null,
     status:             raw.status              ?? null,
