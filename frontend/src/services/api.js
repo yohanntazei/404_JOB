@@ -154,7 +154,7 @@ export const companyApi = {
   myOffers: () => request("/api/company/offers"),
   updateOffer: (id, offer) =>
     request(`/api/company/offers/${id}`, {
-      method: "PATCH",
+      method: "PUT",
       body: offer,
     }),
   deleteOffer: (id) =>

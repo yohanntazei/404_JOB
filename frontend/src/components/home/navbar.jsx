@@ -138,6 +138,12 @@ const NavBar = () => {
                                 {label}
                             </Link>
                         ))}
+                        {/* Company Dashboard link */}
+                        {(user.role === 'company' || user.role === 'admin') && (
+                            <Link to="/company" style={{ color: '#FF8C00', textDecoration: 'none', fontSize: '14px', fontWeight: '700', border: '1px solid #FF8C00', borderRadius: '100px', padding: '4px 14px' }}>
+                                My Offers
+                            </Link>
+                        )}
                         {/* If user is logged */}
                         {/* -> Avatar(account) + dropdown */}
                         <div
@@ -202,6 +208,12 @@ const NavBar = () => {
                         </Link>
                     ) : (
                         <>
+                            {(user.role === 'company' || user.role === 'admin') && (
+                                <Link to="/company" onClick={() => setMenuOpen(false)}
+                                    style={{ padding: '12px 0', color: '#FF8C00', textDecoration: 'none', fontSize: '15px', fontWeight: '700', borderBottom: '1px solid var(--border)' }}>
+                                    My Offers
+                                </Link>
+                            )}
                             <div onClick={() => { handleAccountClick(); setMenuOpen(false); }}
                                 style={{ padding: '12px 0', cursor: 'pointer', color: 'var(--text)', fontSize: '15px', fontWeight: '550' }}>
                                 Account

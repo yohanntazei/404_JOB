@@ -1,5 +1,5 @@
 import { useEffect, useState, lazy } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 const Footer = lazy(() => import('../components/home/footer'));
 import { Helmet } from 'react-helmet-async';
 import { useAuth } from '../context/AuthContext';
@@ -8,6 +8,8 @@ import { authApi } from '../services/api';
 const Register = () => {
     const navigate = useNavigate();
     const { login } = useAuth();
+    const [searchParams] = useSearchParams();
+    const isCompany = searchParams.get('role') === 'company';
     const [isHovered, setIsHovered] = useState(false);
     const [isHovered2, setIsHovered2] = useState(false);
     const [isHovered3, setIsHovered3] = useState(false);
@@ -71,10 +73,11 @@ const Register = () => {
                 password: formData.get('password'),
                 firstName,
                 lastName,
+                role: isCompany ? 'company' : 'user',
             });
 
             login(authData);
-            navigate('/search');
+            navigate(isCompany ? '/company' : '/search');
         } catch (error) {
             setStatus({ loading: false, error: error.message });
             return;
